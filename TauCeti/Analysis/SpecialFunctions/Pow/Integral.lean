@@ -1,0 +1,398 @@
+/-
+Copyright (c) 2026 The Tau Ceti contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The Tau Ceti contributors
+-/
+module
+
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Integral
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+
+/-!
+Excerpt of the file `TauCeti/Analysis/SpecialFunctions/Pow/Integral.lean` of the library Tau Ceti
+(https://github.com/TauCetiProject/TauCeti, tag `v4.37.0-rc2`, commit `36c3a6a1a733`).
+This file was changed: only the declarations needed in `strichartz/Classical.lean` are kept.
+-/
+
+public section
+
+namespace TauCeti
+
+open MeasureTheory Set
+open scoped ENNReal
+
+variable {s : ℝ}
+
+/-- The lower integral of `t ^ s` over a bounded interval `(0, a)`, for `-1 < s` and `0 ≤ a`: the
+power is integrable at the origin and the value is the expected antiderivative.
+
+Nonnegativity of `a` is needed: for `a < 0` the interval is empty while `a ^ (s + 1)`, a real power
+at a negative base, need not vanish. -/
+theorem lintegral_ofReal_rpow_Ioo (hs : -1 < s) {a : ℝ} (ha : 0 ≤ a) :
+    ∫⁻ t in Ioo (0 : ℝ) a, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (a ^ (s + 1) / (s + 1)) := by
+  have hs1 : (0 : ℝ) < s + 1 := by linarith
+  have hint : IntegrableOn (fun t : ℝ => t ^ s) (Ioo 0 a) := by
+    have h := intervalIntegral.intervalIntegrable_rpow' (a := (0 : ℝ)) (b := a) hs
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le ha] at h
+    exact h.mono_set Ioo_subset_Ioc_self
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioo (0 : ℝ) a)] fun t : ℝ => t ^ s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+    exact Real.rpow_nonneg ht.1.le s
+  rw [← ofReal_integral_eq_lintegral_ofReal hint hnn, ← integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le ha, integral_rpow (Or.inl hs), Real.zero_rpow hs1.ne',
+    sub_zero]
+
+/-- The lower integral of `t ^ s` over `(0, ∞)` diverges, for every exponent `s`: the power fails
+to be integrable at the origin or at infinity, according as `s ≤ -1` or `-1 < s`. -/
+theorem lintegral_ofReal_rpow_Ioi (s : ℝ) :
+    ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ s) = ∞ := by
+  by_contra hne
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] fun t : ℝ => t ^ s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact Real.rpow_nonneg ht.le s
+  exact not_integrableOn_Ioi_rpow s
+    ((lintegral_ofReal_ne_top_iff_integrable (by fun_prop) hnn).1 hne)
+
+/-- The lower integral of `t ^ s` over a half-line `(c, ∞)`, for `s < -1` and `0 < c`: the power
+is integrable at infinity and the value is `-c ^ (s + 1) / (s + 1)`, as for the Bochner integral
+`integral_Ioi_rpow_of_lt`. -/
+theorem lintegral_ofReal_rpow_Ioi_of_lt (hs : s < -1) {c : ℝ} (hc : 0 < c) :
+    ∫⁻ t in Ioi c, ENNReal.ofReal (t ^ s) = ENNReal.ofReal (-c ^ (s + 1) / (s + 1)) := by
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioi c)] fun t : ℝ => t ^ s := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact Real.rpow_nonneg (hc.trans ht).le s
+  rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_Ioi_rpow_of_lt hs hc) hnn,
+    integral_Ioi_rpow_of_lt hs hc]
+
+/-- **A finite threshold on `c * t` cuts `(0, ∞)` down to a bounded interval.** For `0 < c` and
+`a ≠ ∞`, the indicator of `{t | ENNReal.ofReal (c * t) < a}` agrees at every positive `t` with the
+indicator of `(0, a.toReal / c)`, whatever the integrand. -/
+private theorem indicator_ofReal_mul_lt_eq_indicator_Ioo {a : ℝ≥0∞} (ha : a ≠ ∞) {c : ℝ}
+    (hc : 0 < c) (f : ℝ → ℝ≥0∞) {t : ℝ} (ht : t ∈ Ioi (0 : ℝ)) :
+    {t : ℝ | ENNReal.ofReal (c * t) < a}.indicator f t =
+      (Ioo (0 : ℝ) (a.toReal / c)).indicator f t := by
+  have ht' : (0 : ℝ) < t := ht
+  have hiff : t ∈ {t : ℝ | ENNReal.ofReal (c * t) < a} ↔ t ∈ Ioo (0 : ℝ) (a.toReal / c) := by
+    rw [Set.mem_ofPred, Set.mem_Ioo, ENNReal.ofReal_lt_iff_lt_toReal (by positivity) ha,
+      lt_div_iff₀ hc, mul_comm c t]
+    exact ⟨fun h => ⟨ht', h⟩, fun h => h.2⟩
+  simp only [Set.indicator_apply, hiff]
+
+/-- The lower integral of `t ^ s` over `(0, ∞)`, truncated at the height where `c * t` reaches a
+threshold `a : ℝ≥0∞`: for `-1 < s` and `0 < c`,
+
+`∫⁻ t in (0, ∞), [c * t < a] * t ^ s = c ^ (-(s + 1)) / (s + 1) * a ^ (s + 1)`.
+
+For a finite `a` the cut-off makes this the integral over `(0, a / c)` evaluated by
+`TauCeti.lintegral_ofReal_rpow_Ioo`; for `a = ∞` the cut-off is vacuous and both sides are `∞`, by
+`TauCeti.lintegral_ofReal_rpow_Ioi`. This is the inner integral of the real interpolation method,
+where `a` is the value of the function being interpolated at a point. -/
+theorem lintegral_indicator_ofReal_rpow_Ioi (hs : -1 < s) {c : ℝ} (hc : 0 < c) (a : ℝ≥0∞) :
+    ∫⁻ t in Ioi (0 : ℝ),
+        {t : ℝ | ENNReal.ofReal (c * t) < a}.indicator (fun t => ENNReal.ofReal (t ^ s)) t =
+      ENNReal.ofReal (c ^ (-(s + 1)) / (s + 1)) * a ^ (s + 1) := by
+  have hs1 : (0 : ℝ) < s + 1 := by linarith
+  have hconst : (0 : ℝ) < c ^ (-(s + 1)) / (s + 1) := by positivity
+  rcases eq_or_ne a ∞ with rfl | ha
+  · -- The cut-off is vacuous and the integral diverges.
+    have hmem : ∀ t : ℝ, t ∈ {t : ℝ | ENNReal.ofReal (c * t) < ∞} := fun t =>
+      Set.mem_ofPred.2 ENNReal.ofReal_lt_top
+    rw [setLIntegral_congr_fun measurableSet_Ioi
+        (fun t _ => Set.indicator_of_mem (hmem t) _),
+      lintegral_ofReal_rpow_Ioi, ENNReal.top_rpow_of_pos hs1,
+      ENNReal.mul_top (ENNReal.ofReal_pos.2 hconst).ne']
+  rcases eq_or_ne a 0 with rfl | ha0
+  · -- The cut-off is empty and both sides vanish.
+    simp [ENNReal.zero_rpow_of_pos hs1]
+  rw [setLIntegral_congr_fun measurableSet_Ioi
+    (fun t ht => indicator_ofReal_mul_lt_eq_indicator_Ioo ha hc _ ht)]
+  -- abbreviate only now: `set` folds `a.toReal`, which the cut-off lemma above spells out
+  set b : ℝ := a.toReal
+  have hb0 : 0 < b := ENNReal.toReal_pos ha0 ha
+  have hab : a = ENNReal.ofReal b := (ENNReal.ofReal_toReal ha).symm
+  -- The elementary real identity behind the constant `c ^ (-(s + 1))`.
+  have hreal : (b / c) ^ (s + 1) / (s + 1) = c ^ (-(s + 1)) / (s + 1) * b ^ (s + 1) := by
+    have hcp : c ^ (s + 1) ≠ 0 := (Real.rpow_pos_of_pos hc _).ne'
+    rw [Real.div_rpow hb0.le hc.le, Real.rpow_neg hc.le]
+    field_simp
+  rw [lintegral_indicator measurableSet_Ioo,
+    Measure.restrict_restrict measurableSet_Ioo,
+    Set.inter_eq_self_of_subset_left Ioo_subset_Ioi_self,
+    lintegral_ofReal_rpow_Ioo hs (by positivity), hab,
+    ENNReal.ofReal_rpow_of_nonneg hb0.le hs1.le, ← ENNReal.ofReal_mul hconst.le, hreal]
+
+/-- **A threshold already passed by `c * t` cuts `(0, ∞)` down to a half-line.** For `0 < c` and
+`a ≠ ∞`, the indicator of `{t | a ≤ ENNReal.ofReal (c * t)}` agrees at every positive `t` with the
+indicator of `[a.toReal / c, ∞)`, whatever the integrand. -/
+private theorem indicator_le_ofReal_mul_eq_indicator_Ici {a : ℝ≥0∞} (ha : a ≠ ∞) {c : ℝ}
+    (hc : 0 < c) (f : ℝ → ℝ≥0∞) {t : ℝ} (ht : t ∈ Ioi (0 : ℝ)) :
+    {t : ℝ | a ≤ ENNReal.ofReal (c * t)}.indicator f t =
+      (Ici (a.toReal / c)).indicator f t := by
+  have ht' : (0 : ℝ) < t := ht
+  have hiff : t ∈ {t : ℝ | a ≤ ENNReal.ofReal (c * t)} ↔ t ∈ Ici (a.toReal / c) := by
+    rw [Set.mem_ofPred, Set.mem_Ici,
+      ENNReal.le_ofReal_iff_toReal_le ha (by positivity), div_le_iff₀ hc, mul_comm c t]
+  simp only [Set.indicator_apply, hiff]
+
+/-- The lower integral of `t ^ s` over `(0, ∞)`, restricted to the heights at which `c * t` has
+already reached a threshold `a : ℝ≥0∞`: for `s < -1` and `0 < c`,
+
+`∫⁻ t in (0, ∞), [a ≤ c * t] * t ^ s = c ^ (-(s + 1)) / (-(s + 1)) * a ^ (s + 1)`.
+
+For a nonzero `a` this is the convergent tail integral over `[a / c, ∞)`; for `a = 0` the
+restriction is vacuous and both sides are `∞`, by `TauCeti.lintegral_ofReal_rpow_Ioi`, while for
+`a = ∞` the region is empty and both sides vanish. This is the inner integral that the real
+interpolation method pairs with the part of a function *below* the height `c * t`, the exponent
+range `s < -1` being the one in which the power is integrable at infinity; the complementary
+region is `TauCeti.lintegral_indicator_ofReal_rpow_Ioi`. -/
+theorem lintegral_indicator_le_ofReal_rpow_Ioi (hs : s < -1) {c : ℝ} (hc : 0 < c) (a : ℝ≥0∞) :
+    ∫⁻ t in Ioi (0 : ℝ),
+        {t : ℝ | a ≤ ENNReal.ofReal (c * t)}.indicator (fun t => ENNReal.ofReal (t ^ s)) t =
+      ENNReal.ofReal (c ^ (-(s + 1)) / (-(s + 1))) * a ^ (s + 1) := by
+  have hs1 : s + 1 < 0 := by linarith
+  have hs1' : (0 : ℝ) < -(s + 1) := by linarith
+  have hconst : (0 : ℝ) < c ^ (-(s + 1)) / (-(s + 1)) := by positivity
+  rcases eq_or_ne a ∞ with rfl | ha
+  · -- No positive `t` reaches the threshold, and `∞ ^ (s + 1) = 0`.
+    have hempty : ∀ t : ℝ, t ∉ {t : ℝ | (∞ : ℝ≥0∞) ≤ ENNReal.ofReal (c * t)} := fun t ht =>
+      absurd (top_le_iff.1 ht) ENNReal.ofReal_ne_top
+    rw [setLIntegral_congr_fun measurableSet_Ioi
+      (fun t _ => Set.indicator_of_notMem (hempty t) _)]
+    simp [ENNReal.top_rpow_of_neg hs1]
+  rcases eq_or_ne a 0 with rfl | ha0
+  · -- Every positive `t` reaches the threshold, and the integral diverges at the origin.
+    have hall : ∀ t : ℝ, t ∈ {t : ℝ | (0 : ℝ≥0∞) ≤ ENNReal.ofReal (c * t)} := fun _ =>
+      Set.mem_ofPred.2 zero_le
+    rw [setLIntegral_congr_fun measurableSet_Ioi (fun t _ => Set.indicator_of_mem (hall t) _),
+      lintegral_ofReal_rpow_Ioi, ENNReal.zero_rpow_of_neg hs1,
+      ENNReal.mul_top (ENNReal.ofReal_pos.2 hconst).ne']
+  rw [setLIntegral_congr_fun measurableSet_Ioi
+    (fun t ht => indicator_le_ofReal_mul_eq_indicator_Ici ha hc _ ht)]
+  -- abbreviate only now: `set` folds `a.toReal`, which the cut-off lemma above spells out
+  set b : ℝ := a.toReal
+  have hb0 : 0 < b := ENNReal.toReal_pos ha0 ha
+  have hbc : 0 < b / c := by positivity
+  have hab : a = ENNReal.ofReal b := (ENNReal.ofReal_toReal ha).symm
+  -- The elementary real identity behind the constant `c ^ (-(s + 1))`.
+  have hreal : -(b / c) ^ (s + 1) / (s + 1) = c ^ (-(s + 1)) / (-(s + 1)) * b ^ (s + 1) := by
+    have hcp : c ^ (s + 1) ≠ 0 := (Real.rpow_pos_of_pos hc _).ne'
+    rw [Real.div_rpow hb0.le hc.le, Real.rpow_neg hc.le]
+    field_simp
+  rw [lintegral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici,
+    Set.inter_eq_self_of_subset_left (Set.Ici_subset_Ioi.2 hbc),
+    ← setLIntegral_congr Ioi_ae_eq_Ici, lintegral_ofReal_rpow_Ioi_of_lt hs hbc, hreal, hab,
+    ENNReal.ofReal_rpow_of_pos hb0, ← ENNReal.ofReal_mul hconst.le]
+
+/-- At a positive `t`, the power threshold `c * t ^ γ` is the `γ`-th power of the linear threshold
+`c ^ γ⁻¹ * t`. -/
+private theorem ofReal_mul_rpow_eq_ofReal_mul_rpow {c γ t : ℝ} (hc : 0 < c) (hγ : γ ≠ 0)
+    (ht : 0 < t) : ENNReal.ofReal (c * t ^ γ) = ENNReal.ofReal (c ^ γ⁻¹ * t) ^ γ := by
+  rw [ENNReal.ofReal_rpow_of_pos (by positivity), Real.mul_rpow (by positivity) ht.le,
+    Real.rpow_inv_rpow hc.le hγ]
+
+/-- Two cut-offs that agree at every positive `t` give the same integral over `(0, ∞)`. -/
+private theorem setLIntegral_Ioi_indicator_congr {S S' : Set ℝ}
+    (h : ∀ t : ℝ, 0 < t → (t ∈ S ↔ t ∈ S')) (g : ℝ → ℝ≥0∞) :
+    ∫⁻ t in Ioi (0 : ℝ), S.indicator g t = ∫⁻ t in Ioi (0 : ℝ), S'.indicator g t :=
+  setLIntegral_congr_fun measurableSet_Ioi fun t ht => by
+    by_cases hS : t ∈ S
+    · rw [indicator_of_mem hS, indicator_of_mem ((h t ht).1 hS)]
+    · rw [indicator_of_notMem hS, indicator_of_notMem (mt (h t ht).2 hS)]
+
+/-- The constant and the power of the level produced by the linear threshold `c ^ γ⁻¹ * t` and the
+level `a ^ γ⁻¹`, rewritten in terms of `c` and `a`. -/
+private theorem ofReal_rpow_inv_mul_rpow_inv_rpow {c γ : ℝ} (hc : 0 < c) (k : ℝ) (a : ℝ≥0∞) :
+    ENNReal.ofReal ((c ^ γ⁻¹) ^ (-(s + 1)) / k) * (a ^ γ⁻¹) ^ (s + 1) =
+      ENNReal.ofReal (c ^ (-((s + 1) / γ)) / k) * a ^ ((s + 1) / γ) := by
+  have h₁ : γ⁻¹ * -(s + 1) = -((s + 1) / γ) := by ring
+  have h₂ : γ⁻¹ * (s + 1) = (s + 1) / γ := by ring
+  rw [← Real.rpow_mul hc.le, ← ENNReal.rpow_mul, h₁, h₂]
+
+/-- The lower integral of `t ^ s` over `(0, ∞)`, cut off where the power threshold `c * t ^ γ`
+stays below a level `a : ℝ≥0∞`. For `0 < c` and `(s + 1) / γ > 0`,
+
+`∫⁻ t in (0, ∞), [c * t ^ γ < a] * t ^ s ≤ c ^ (-(s + 1) / γ) / |s + 1| * a ^ ((s + 1) / γ)`.
+
+For `γ > 0` the cut-off is the interval `(0, (a / c) ^ (1 / γ))` and `s > -1`; for `γ < 0` it is
+the half-line beyond that point and `s < -1`. The case `γ = 1` is
+`TauCeti.lintegral_indicator_ofReal_rpow_Ioi`. -/
+theorem lintegral_indicator_ofReal_mul_rpow_lt_le {c γ : ℝ} (hc : 0 < c)
+    (hsγ : 0 < (s + 1) / γ) (a : ℝ≥0∞) :
+    ∫⁻ t in Ioi (0 : ℝ),
+        {t : ℝ | ENNReal.ofReal (c * t ^ γ) < a}.indicator (fun t => ENNReal.ofReal (t ^ s)) t ≤
+      ENNReal.ofReal (c ^ (-((s + 1) / γ)) / |s + 1|) * a ^ ((s + 1) / γ) := by
+  have hγ : γ ≠ 0 := by rintro rfl; simp at hsγ
+  have hc' : 0 < c ^ γ⁻¹ := Real.rpow_pos_of_pos hc _
+  rw [← ofReal_rpow_inv_mul_rpow_inv_rpow hc]
+  rcases hγ.lt_or_gt with hγ | hγ
+  · -- For `γ < 0` the cut-off is a half-line, where `s < -1`.
+    have hs : s + 1 < 0 := by
+      by_contra! h
+      exact (div_nonpos_of_nonneg_of_nonpos h hγ.le).not_gt hsγ
+    rw [setLIntegral_Ioi_indicator_congr (S' := {t | a ^ γ⁻¹ < ENNReal.ofReal (c ^ γ⁻¹ * t)})
+      (fun t ht => by simp only [mem_ofPred_eq, ofReal_mul_rpow_eq_ofReal_mul_rpow hc hγ.ne ht,
+        ENNReal.rpow_inv_lt_iff_of_neg hγ]), abs_of_neg hs,
+      ← lintegral_indicator_le_ofReal_rpow_Ioi (by linarith) hc']
+    exact lintegral_mono fun t => indicator_le_indicator_of_subset
+      (ofPred_subset_ofPred.2 fun _ h => h.le)
+      (fun _ => zero_le) t
+  · -- For `γ > 0` the cut-off is a bounded interval, where `s > -1`.
+    have hs : 0 < s + 1 := by
+      by_contra! h
+      exact (div_nonpos_of_nonpos_of_nonneg h hγ.le).not_gt hsγ
+    rw [setLIntegral_Ioi_indicator_congr (S' := {t | ENNReal.ofReal (c ^ γ⁻¹ * t) < a ^ γ⁻¹})
+      (fun t ht => by simp only [mem_ofPred_eq, ofReal_mul_rpow_eq_ofReal_mul_rpow hc hγ.ne' ht,
+        ENNReal.lt_rpow_inv_iff hγ]), abs_of_pos hs,
+      lintegral_indicator_ofReal_rpow_Ioi (by linarith) hc']
+
+/-- The lower integral of `t ^ s` over `(0, ∞)`, cut off where the power threshold `c * t ^ γ`
+has reached a level `a : ℝ≥0∞`. For `0 < c` and `(s + 1) / γ < 0`,
+
+`∫⁻ t in (0, ∞), [a ≤ c * t ^ γ] * t ^ s ≤ c ^ (-(s + 1) / γ) / |s + 1| * a ^ ((s + 1) / γ)`.
+
+This is the region complementary to `TauCeti.lintegral_indicator_ofReal_mul_rpow_lt_le`; the case
+`γ = 1` is `TauCeti.lintegral_indicator_le_ofReal_rpow_Ioi`. -/
+theorem lintegral_indicator_le_ofReal_mul_rpow_le {c γ : ℝ} (hc : 0 < c)
+    (hsγ : (s + 1) / γ < 0) (a : ℝ≥0∞) :
+    ∫⁻ t in Ioi (0 : ℝ),
+        {t : ℝ | a ≤ ENNReal.ofReal (c * t ^ γ)}.indicator (fun t => ENNReal.ofReal (t ^ s)) t ≤
+      ENNReal.ofReal (c ^ (-((s + 1) / γ)) / |s + 1|) * a ^ ((s + 1) / γ) := by
+  have hγ : γ ≠ 0 := by rintro rfl; simp at hsγ
+  have hc' : 0 < c ^ γ⁻¹ := Real.rpow_pos_of_pos hc _
+  rw [← ofReal_rpow_inv_mul_rpow_inv_rpow hc]
+  rcases hγ.lt_or_gt with hγ | hγ
+  · -- For `γ < 0` the region is a bounded interval, where `s > -1`. It differs from the strict
+    -- cut-off only at the single point where `c ^ γ⁻¹ * t` equals the level.
+    have hs : 0 < s + 1 := by
+      by_contra! h
+      exact (div_nonneg_of_nonpos h hγ.le).not_gt hsγ
+    rw [setLIntegral_Ioi_indicator_congr (S' := {t | ENNReal.ofReal (c ^ γ⁻¹ * t) ≤ a ^ γ⁻¹})
+      (fun t ht => by simp only [mem_ofPred_eq, ofReal_mul_rpow_eq_ofReal_mul_rpow hc hγ.ne ht,
+        ENNReal.le_rpow_inv_iff_of_neg hγ]), abs_of_pos hs,
+      ← lintegral_indicator_ofReal_rpow_Ioi (by linarith) hc']
+    refine lintegral_mono_ae ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi,
+      ae_restrict_of_ae (Measure.ae_ne volume ((a ^ γ⁻¹).toReal / c ^ γ⁻¹))] with t ht hne
+    simp only [indicator_apply, mem_ofPred_eq]
+    split_ifs with h₁ h₂ h₂
+    · exact le_rfl
+    · refine absurd ?_ hne
+      have heq : ENNReal.ofReal (c ^ γ⁻¹ * t) = a ^ γ⁻¹ := le_antisymm h₁ (not_lt.1 h₂)
+      rw [← heq, ENNReal.toReal_ofReal (mul_pos hc' ht).le]
+      field_simp
+    · exact zero_le
+    · exact le_rfl
+  · -- For `γ > 0` the region is a half-line, where `s < -1`.
+    have hs : s + 1 < 0 := by
+      by_contra! h
+      exact (div_nonneg h hγ.le).not_gt hsγ
+    rw [setLIntegral_Ioi_indicator_congr (S' := {t | a ^ γ⁻¹ ≤ ENNReal.ofReal (c ^ γ⁻¹ * t)})
+      (fun t ht => by simp only [mem_ofPred_eq, ofReal_mul_rpow_eq_ofReal_mul_rpow hc hγ.ne' ht,
+        ENNReal.rpow_inv_le_iff hγ]), abs_of_neg hs,
+      lintegral_indicator_le_ofReal_rpow_Ioi (by linarith) hc']
+
+variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {f : α → ℝ≥0∞} {p : ℝ}
+
+/-- If no superlevel set `{f > 1 / (n + 1)}` has infinite measure, then `μ` restricted to
+`{f > 0}` is σ-finite: these superlevel sets exhaust `{f > 0}`. -/
+theorem sigmaFinite_restrict_pos_of_measure_lt_ne_top (hf : AEMeasurable f μ)
+    (h : ∀ n : ℕ, μ {x | ((n : ℝ≥0∞) + 1)⁻¹ < f x} ≠ ∞) :
+    SigmaFinite (μ.restrict {x | 0 < f x}) := by
+  have hs : NullMeasurableSet {x | 0 < f x} μ := nullMeasurableSet_lt aemeasurable_const hf
+  refine ⟨⟨⟨fun n => {x | ((n : ℝ≥0∞) + 1)⁻¹ < f x} ∪ {x | 0 < f x}ᶜ,
+    fun _ => trivial, fun n => ?_, ?_⟩⟩⟩
+  · rw [Measure.restrict_apply₀' hs]
+    refine (measure_mono ?_).trans_lt (lt_top_iff_ne_top.2 (h n))
+    rintro x ⟨hx | hx, hx'⟩
+    exacts [hx, absurd hx' hx]
+  · refine Set.eq_univ_of_forall fun x => ?_
+    rcases eq_or_ne (f x) 0 with hx | hx
+    · exact Set.mem_iUnion.2 ⟨0, Set.mem_union_right _ (by simp [hx])⟩
+    · obtain ⟨n, hn⟩ := ENNReal.exists_inv_nat_lt hx
+      exact Set.mem_iUnion.2
+        ⟨n, Set.mem_union_left _ ((ENNReal.inv_le_inv' le_self_add).trans_lt hn)⟩
+
+/-- A function with a finite `L^p` norm is carried by a σ-finite part of the measure: the
+superlevel sets `{f > 1 / (n + 1)}` have finite measure by Chebyshev's inequality applied to
+`f ^ p`, and they exhaust `{f > 0}`. -/
+theorem sigmaFinite_restrict_pos_of_lintegral_rpow_ne_top (hf : AEMeasurable f μ)
+    (hp : 0 < p) (htop : ∫⁻ x, f x ^ p ∂μ ≠ ∞) : SigmaFinite (μ.restrict {x | 0 < f x}) := by
+  refine sigmaFinite_restrict_pos_of_measure_lt_ne_top hf fun n => ?_
+  have hne : ((n : ℝ≥0∞) + 1)⁻¹ ≠ ∞ := ENNReal.inv_ne_top.2 (by simp)
+  have hε : ((n : ℝ≥0∞) + 1)⁻¹ ^ p ≠ 0 := (ENNReal.rpow_pos (by simp) hne).ne'
+  have hset : {x | ((n : ℝ≥0∞) + 1)⁻¹ < f x} ⊆ {x | ((n : ℝ≥0∞) + 1)⁻¹ ^ p ≤ f x ^ p} :=
+    fun x hx => ENNReal.rpow_le_rpow (le_of_lt hx) hp.le
+  exact ((measure_mono hset).trans (meas_ge_le_lintegral_div (hf.pow_const p) hε
+    (ENNReal.rpow_ne_top_of_nonneg hp.le hne))).trans_lt (ENNReal.div_lt_top htop hε) |>.ne
+
+/-- A positive power of `f` vanishes off `{f > 0}`, so restricting `μ` to `{f > 0}` changes none
+of its set integrals. With `TauCeti.sigmaFinite_restrict_pos_of_lintegral_rpow_ne_top` this
+reduces estimates for `f` in `Lᵖ` to a σ-finite measure. -/
+theorem setLIntegral_rpow_restrict_pos (hf : Measurable f) {r : ℝ} (hr : 0 < r) (S : Set α) :
+    ∫⁻ x in S, f x ^ r ∂(μ.restrict {x | 0 < f x}) = ∫⁻ x in S, f x ^ r ∂μ := by
+  have hpos : MeasurableSet {x | 0 < f x} := measurableSet_lt measurable_const hf
+  have hsupp : Function.support (fun x => f x ^ r) ⊆ {x | 0 < f x} := by
+    refine Function.support_subset_iff'.2 fun x hx => ?_
+    have hx0 : f x = 0 := by simpa [Set.mem_ofPred, nonpos_iff_eq_zero] using hx
+    simp [hx0, ENNReal.zero_rpow_of_pos hr]
+  rw [Measure.restrict_restrict' hpos, Set.inter_comm, ← Measure.restrict_restrict hpos]
+  exact setLIntegral_eq_of_support_subset hsupp
+
+/-- The whole-space case of `TauCeti.setLIntegral_rpow_restrict_pos`: restricting `μ` to
+`{f > 0}` does not change the integral of a positive power of `f`. -/
+theorem lintegral_rpow_restrict_pos (hf : Measurable f) {r : ℝ} (hr : 0 < r) :
+    ∫⁻ x, f x ^ r ∂(μ.restrict {x | 0 < f x}) = ∫⁻ x, f x ^ r ∂μ := by
+  simpa using setLIntegral_rpow_restrict_pos hf hr univ
+
+variable {β : Type*} [MeasurableSpace β]
+
+/-- **The layer cake formula** for an `ℝ≥0∞`-valued function: for `0 < p`,
+
+`∫⁻ u ^ p ∂ν = p * ∫⁻ t in (0, ∞), ν {u > t} * t ^ (p - 1)`,
+
+where the superlevel set is cut at the threshold `ENNReal.ofReal t`.
+
+This is `MeasureTheory.lintegral_rpow_eq_lintegral_meas_lt_mul` for a function that is allowed to
+take the value `∞`; no finiteness hypothesis is needed, because both sides are `∞` as soon as
+`{u = ∞}` has positive measure. -/
+theorem lintegral_rpow_eq_lintegral_meas_ofReal_lt_mul (ν : Measure β) {u : β → ℝ≥0∞}
+    (hu : AEMeasurable u ν) {p : ℝ} (hp : 0 < p) :
+    ∫⁻ y, u y ^ p ∂ν = ENNReal.ofReal p *
+      ∫⁻ t in Ioi (0 : ℝ), ν {y | ENNReal.ofReal t < u y} * ENNReal.ofReal (t ^ (p - 1)) := by
+  rcases eq_or_ne (ν {y | u y = ∞}) 0 with hnull | hnull
+  · -- `u` is finite almost everywhere, so `ENNReal.toReal` transports Mathlib's formula.
+    have hfin : ∀ᵐ y ∂ν, u y ≠ ∞ := by rw [ae_iff]; simpa using hnull
+    have hg : AEMeasurable (fun y => (u y).toReal) ν := hu.ennreal_toReal
+    have hnn : 0 ≤ᵐ[ν] fun y => (u y).toReal := .of_forall fun _ => ENNReal.toReal_nonneg
+    have hL : ∫⁻ y, u y ^ p ∂ν = ∫⁻ y, ENNReal.ofReal ((u y).toReal ^ p) ∂ν := by
+      refine lintegral_congr_ae ?_
+      filter_upwards [hfin] with y hy
+      rw [← ENNReal.ofReal_rpow_of_nonneg ENNReal.toReal_nonneg hp.le, ENNReal.ofReal_toReal hy]
+    rw [hL, lintegral_rpow_eq_lintegral_meas_lt_mul ν hnn hg hp]
+    refine congrArg _ (setLIntegral_congr_fun measurableSet_Ioi fun t ht => congrArg₂ _ ?_ rfl)
+    refine measure_congr ?_
+    filter_upwards [hfin] with y hy
+    exact (ENNReal.ofReal_lt_iff_lt_toReal (le_of_lt ht) hy).symm
+  · -- `u = ∞` on a set of positive measure: both sides are `∞`.
+    have hL : ∫⁻ y, u y ^ p ∂ν = ∞ := by
+      have hlevel : {y | u y ^ p = ∞} = {y | u y = ∞} :=
+        Set.ext fun y => ENNReal.rpow_eq_top_iff_of_pos hp
+      refine lintegral_eq_top_of_measure_eq_top_ne_zero (hu.pow_const p) ?_
+      rwa [hlevel]
+    have hR : ∫⁻ t in Ioi (0 : ℝ), ν {y | ENNReal.ofReal t < u y} *
+        ENNReal.ofReal (t ^ (p - 1)) = ∞ := by
+      have hsub : ∀ {t : ℝ}, {y | u y = ∞} ⊆ {y | ENNReal.ofReal t < u y} := by
+        intro t y (hy : u y = ∞)
+        rw [Set.mem_ofPred_eq, hy]
+        exact ENNReal.ofReal_lt_top
+      refine top_le_iff.1 ?_
+      calc (∞ : ℝ≥0∞)
+          = ν {y | u y = ∞} * ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (p - 1)) := by
+            rw [lintegral_ofReal_rpow_Ioi (p - 1), ENNReal.mul_top hnull]
+        _ = ∫⁻ t in Ioi (0 : ℝ), ν {y | u y = ∞} * ENNReal.ofReal (t ^ (p - 1)) :=
+            (lintegral_const_mul _ (by fun_prop)).symm
+        _ ≤ _ := lintegral_mono fun t => mul_le_mul_left (measure_mono hsub) _
+    rw [hL, hR, ENNReal.mul_top (ENNReal.ofReal_pos.2 hp).ne']
+
+end TauCeti

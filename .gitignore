@@ -1,0 +1,13 @@
+/.cache/
+/.lake/
+/docbuild/.lake/
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+%OUTDIR%/

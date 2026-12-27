@@ -1,0 +1,23 @@
+name = "css_gwp"
+version = "0.1.0"
+defaultTargets = ["css_gwp", "Challenge", "Solution"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.0-rc2"
+
+[[lean_lib]]
+name = "css_gwp"
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]
+
+# Excerpts of the library Tau Ceti (Apache 2.0, see TauCeti/LICENSE), used in css_gwp/Strichartz.
+[[lean_lib]]
+name = "TauCeti"
