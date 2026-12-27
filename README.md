@@ -85,7 +85,12 @@ The API documentation is built with `cd docbuild && lake build css_gwp:docs`.
 Theorem 1.3 and Corollary 1.4 (stability of self-dual vortices), the
 Bogomol'nyi identity, and the heuristic remarks of the paper.
 
+## Acknowledgements
+
+The formalisation is due to Claude Code, at the behest of Jason Zhao. Any crudeness or inaccuracies in the code should be attributed to the troglodytism of the aforementioned human and his technological naiveté. 
+
 ## Licence
 
 The Lean code and the guides are under the Apache License 2.0, see `LICENSE`.
 The files in `TauCeti/` keep their own copyright notices, see `TauCeti/LICENSE`.
+ 
