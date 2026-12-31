@@ -15,6 +15,8 @@ This folder contains a Lean 4 formalisation of the main statements in the introd
 
 **Files.** All links are relative to the folder `css_gwp/Introduction`, which contains this document. The other parts of the paper have their own folders and guides: Section 2 is in [`../Magnetic/README.md`](../Magnetic/README.md), Section 3 in [`../Caloric/README.md`](../Caloric/README.md), Section 4 in [`../Continuation/README.md`](../Continuation/README.md), Section 5 in [`../Paradifferential/README.md`](../Paradifferential/README.md), Section 6 in [`../Tension/README.md`](../Tension/README.md), Section 7 in [`../Gauge/README.md`](../Gauge/README.md), Section 8 in [`../Strichartz/README.md`](../Strichartz/README.md), Section 9 in [`../Energy/README.md`](../Energy/README.md), Section 10 in [`../Difference/README.md`](../Difference/README.md), Section 11 in [`../Conclusion/README.md`](../Conclusion/README.md), Appendix A in [`../Conservation/README.md`](../Conservation/README.md), Appendix B in [`../Configurations/README.md`](../Configurations/README.md) and Appendix C in [`../Picard/README.md`](../Picard/README.md).
 
+**Notation.** In the paper, $`\mathrm{G}`$ is written in a box. GitHub does not display the box, so it is left out here.
+
 | In the paper | Subject | Lean file | Status |
 | :-- | :-- | :-- | :-- |
 | Definition 1.1 | finite-energy configurations, topology | [`Topology.lean`](Topology.lean) | complete |
@@ -29,61 +31,61 @@ Primed numbers mark definitions and statements that are not in the paper.
 
 ## 2. The space of finite-energy configurations
 
-The indices $`1,2`$ of the paper are `0,1` in Lean, and norms take values in $`[0,\infty]`$. The space $`\mathfrak E`$ is the type `FEConfig`, defined in [`../Basic.lean`](../Basic.lean). An element consists of $`(A,\phi)`$ together with the weak derivatives $`\partial_jA_k`$, $`\mathbf D_j\phi`$ and $`\partial_j\boxed{\scriptstyle\mathrm{G}}`$. The condition $`\partial^jA_j = 0`$ is `FEConfig.IsCoulomb`, and $`\mathfrak E_{\mathrm{df}}`$ is the set of all $`X \in \mathfrak E`$ that satisfy it.
+The indices $`1,2`$ of the paper are `0,1` in Lean, and norms take values in $`[0,\infty]`$. The space $`𝔈`$ is the type `FEConfig`, defined in [`../Basic.lean`](../Basic.lean). An element consists of $`(A,\phi)`$ together with the weak derivatives $`\partial_jA_k`$, $`𝐃_j\phi`$ and $`\partial_j\mathrm{G}`$. The condition $`\partial^jA_j = 0`$ is `FEConfig.IsCoulomb`, and $`𝔈_{\mathrm{df}}`$ is the set of all $`X \in 𝔈`$ that satisfy it.
 
-> <a id="st-1-1"></a>**Definition 1.1 (Topology of $`\mathfrak E`$).** The metric $`\mathrm{dist}_{\mathfrak E}`$ is
+> <a id="st-1-1"></a>**Definition 1.1 (Topology of $`𝔈`$).** The metric $`\mathrm{dist}_{𝔈}`$ is
 >
 > ```math
-> \mathrm{dist}_{\mathfrak E}(X,X') = \bigl\| \delta\mathbf D\phi \bigr\|_{L^2} + \bigl\| \delta\boxed{\scriptstyle\mathrm{G}} \bigr\|_{H^1} + \bigl\| \delta A \bigr\|_{L^4\cap\dot H^1} + \bigl\| \delta\phi \bigr\|_{L^2+L^\infty}\,,
+> \mathrm{dist}_{𝔈}(X,X') = \bigl\| \delta 𝐃\phi \bigr\|_{L^2} + \bigl\| \delta\mathrm{G} \bigr\|_{H^1} + \bigl\| \delta A \bigr\|_{L^4\cap\dot H^1} + \bigl\| \delta\phi \bigr\|_{L^2+L^\infty}\,,
 > ```
 >
-> and the topology of $`\mathfrak E`$ is that of the metric $`\mathrm{dist}_{\mathfrak E}(X,X') + \bigl\| \delta\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^\infty}`$. It has the following properties.
+> and the topology of $`𝔈`$ is that of the metric $`\mathrm{dist}_{𝔈}(X,X') + \bigl\| \delta\mathrm{G} \bigr\|_{L^\infty}`$. It has the following properties.
 >
-> - (1) A family of configurations converges to $`Y`$ if and only if its images under the maps
+> (1) A family of configurations converges to $`Y`$ if and only if its images under the maps
 >
->   ```math
->   \text{(i)}\ \mathbf D\phi \in L^2\,, \qquad \text{(ii)}\ \boxed{\scriptstyle\mathrm{G}} \in H^1\cap L^\infty\,, \qquad \text{(iii)}\ (A,\phi) \in (L^4\cap\dot H^1)\times(L^2+L^\infty)
->   ```
+> ```math
+> \text{(i)}\ 𝐃\phi \in L^2\,, \qquad \text{(ii)}\ \mathrm{G} \in H^1\cap L^\infty\,, \qquad \text{(iii)}\ (A,\phi) \in (L^4\cap\dot H^1)\times(L^2+L^\infty)
+> ```
 >
->   converge to the images of $`Y`$.
+> converge to the images of $`Y`$.
 >
-> - (2) Two configurations have distance zero if and only if they agree almost everywhere.
+> (2) Two configurations have distance zero if and only if they agree almost everywhere.
 >
-> - (3) The abelian Higgs energy and the topological degree are continuous on $`\mathfrak E`$.
+> (3) The abelian Higgs energy and the topological degree are continuous on $`𝔈`$.
 
-*Lean proof.* [`Topology.lean`](Topology.lean). The metric $`\mathrm{dist}_{\mathfrak E}`$ is `distE`, in [`../Basic.lean`](../Basic.lean). The topology is the instance `PseudoEMetricSpace FEConfig`, whose distance is `edistE`.
+*Lean proof.* [`Topology.lean`](Topology.lean). The metric $`\mathrm{dist}_{𝔈}`$ is `distE`, in [`../Basic.lean`](../Basic.lean). The topology is the instance `PseudoEMetricSpace FEConfig`, whose distance is `edistE`.
 
 - (1) `FEConfig.tendsto_iff`,
 - (2) `FEConfig.edist_eq_zero_iff`,
 - (3) `FEConfig.continuous_higgsEnergy` and `FEConfig.continuous_degree`. ∎
 
-The elements of `FEConfig` are functions, not classes of functions modulo null sets. By (2), equality in $`\mathfrak E`$ is the relation `FEConfig.Equiv`, equality almost everywhere. The space $`C_t(I\to\mathfrak E)`$ consists of the maps `X : ℝ → FEConfig` with `ContinuousOn X I`.
+The elements of `FEConfig` are functions, not classes of functions modulo null sets. By (2), equality in $`𝔈`$ is the relation `FEConfig.Equiv`, equality almost everywhere. The space $`C_t(I\to 𝔈)`$ consists of the maps `X : ℝ → FEConfig` with `ContinuousOn X I`.
 
 ### Smooth solutions
 
-As in the other guides, a *smooth solution* on $`[0,T]\times\mathbb R^2`$ is one in the sense of Definition 4.1 (`IsSmoothSolution`, in [`../Conservation/Defs.lean`](../Conservation/Defs.lean)). This is more than smoothness: $`(A,\phi)`$ is smooth on $`[0,T]\times\mathbb R^2`$ and solves (CSS) for $`0 \lt t \lt T`$, the covariant energies of all orders are bounded uniformly in $`t`$, the path $`t \mapsto (A_x,\phi)(t)`$ is continuous for $`\mathrm{dist}_{\mathfrak E}`$, and $`A_t`$ and $`\nabla A_x`$ belong to $`C^\infty_tH^\infty_x`$.
+As in the other guides, a *smooth solution* on $`[0,T]\times ℝ^2`$ is one in the sense of Definition 4.1 (`IsSmoothSolution`, in [`../Conservation/Defs.lean`](../Conservation/Defs.lean)). This is more than smoothness: $`(A,\phi)`$ is smooth on $`[0,T]\times ℝ^2`$ and solves (CSS) for $`0 \lt t \lt T`$, the covariant energies of all orders are bounded uniformly in $`t`$, the path $`t \mapsto (A_x,\phi)(t)`$ is continuous for $`\mathrm{dist}_{𝔈}`$, and $`A_t`$ and $`\nabla A_x`$ belong to $`C^\infty_tH^\infty_x`$.
 
-### Solutions in $`C_t(I\to\mathfrak E)`$
+### Solutions in $`C_t(I\to 𝔈)`$
 
-The paper does not say in which sense a path in $`\mathfrak E`$ solves (CSS-DT). We use the sense of distributions, in the following form.
+The paper does not say in which sense a path in $`𝔈`$ solves (CSS-DT). We use the sense of distributions, in the following form.
 
-> <a id="st-1-1p"></a>**Definition 1.1′ (Solutions of (CSS-DT)).** Let $`I \subseteq \mathbb R`$ be an interval. A path $`(A,\phi) \in C_t(I\to\mathfrak E)`$ is a *solution of (CSS-DT) on* $`I`$ if for all $`\psi \in C^\infty_c(\mathbb R^2)`$ and all $`t`$ in the interior of $`I`$
+> <a id="st-1-1p"></a>**Definition 1.1′ (Solutions of (CSS-DT)).** Let $`I \subseteq ℝ`$ be an interval. A path $`(A,\phi) \in C_t(I\to 𝔈)`$ is a *solution of (CSS-DT) on* $`I`$ if for all $`\psi \in C^\infty_c(ℝ^2)`$ and all $`t`$ in the interior of $`I`$
 >
 > ```math
 > \begin{align*}
-> \frac{d}{dt}\int_{\mathbb R^2}\phi\,\psi\,dx &= i\int_{\mathbb R^2} -\partial^j\psi\,\mathbf D_j\phi - iA^j\mathbf D_j\phi\,\psi + \bigl(\partial^jA_j + \tfrac\lambda2(1-|\phi|^2)\bigr)\phi\,\psi\,dx\,,\\
-> \frac{d}{dt}\int_{\mathbb R^2}A_j\,\psi\,dx &= \int_{\mathbb R^2} -\partial^\ell\psi\,\partial_\ell A_j + \Bigl(\Re(\overline{\vphantom{A}\phi}\,\mathbf D_j\phi) + \partial_j\boxed{\scriptstyle\mathrm{G}} - \varepsilon_{jk}\bigl(\Im(\overline{\vphantom{A}\phi}\,\mathbf D^k\phi) + \Re(\overline{\vphantom{A}\phi}\,\mathbf D^k\phi) + \partial^k\boxed{\scriptstyle\mathrm{G}}\bigr)\Bigr)\psi\,dx\,.
+> \frac{d}{dt}\int_{ℝ^2}\phi\,\psi\,dx &= i\int_{ℝ^2} -\partial^j\psi\,𝐃_j\phi - iA^j𝐃_j\phi\,\psi + \bigl(\partial^jA_j + \tfrac\lambda2(1-|\phi|^2)\bigr)\phi\,\psi\,dx\,,
+> \\ \frac{d}{dt}\int_{ℝ^2}A_j\,\psi\,dx &= \int_{ℝ^2} -\partial^\ell\psi\,\partial_\ell A_j + \Bigl(\Re(\overline{\phi}\,𝐃_j\phi) + \partial_j\mathrm{G} - \varepsilon_{jk}\bigl(\Im(\overline{\phi}\,𝐃^k\phi) + \Re(\overline{\phi}\,𝐃^k\phi) + \partial^k\mathrm{G}\bigr)\Bigr)\psi\,dx\,.
 > \end{align*}
 > ```
 >
-> Every smooth solution of (CSS) in DeTurck gauge on $`[0,T]\times\mathbb R^2`$ is a solution on $`[0,T]`$ in this sense.
+> Every smooth solution of (CSS) in DeTurck gauge on $`[0,T]\times ℝ^2`$ is a solution on $`[0,T]`$ in this sense.
 
 *Lean proof.* [`../Basic.lean`](../Basic.lean) and [`WeakForm.lean`](WeakForm.lean).
 
 - (a) The definition is `IsSolutionDT`; the right sides are `FEConfig.schrPair` and `FEConfig.heatPair`.
 - (b) The last statement is `IsSmoothSolution.isSolutionDT`. It also confirms the signs in the definition. ∎
 
-All products in these integrals are locally integrable, since $`\phi \in L^p_{\mathrm{loc}}`$ for every $`p \lt \infty`$. For a path in $`C_t(I\to\mathfrak E)`$ both right sides are continuous in $`t`$, and hence this formulation is equivalent to the equation in the sense of distributions on the interior of $`I\times\mathbb R^2`$. These two remarks are not formalised.
+All products in these integrals are locally integrable, since $`\phi \in L^p_{\mathrm{loc}}`$ for every $`p \lt \infty`$. For a path in $`C_t(I\to 𝔈)`$ both right sides are continuous in $`t`$, and hence this formulation is equivalent to the equation in the sense of distributions on the interior of $`I\times ℝ^2`$. These two remarks are not formalised.
 
 <a id="sec-gwp"></a>
 
@@ -91,17 +93,17 @@ All products in these integrals are locally integrable, since $`\phi \in L^p_{\m
 
 > <a id="st-1-2"></a>**Theorem 1.2 (Global well-posedness).** Let $`\lambda \gt 0`$.
 >
-> - (1) (Existence). For every $`X^{\mathrm{in}} \in \mathfrak E_{\mathrm{df}}`$ there is a solution $`X \in C_t([0,\infty)\to\mathfrak E)`$ of (CSS-DT) with $`X(0) = X^{\mathrm{in}}`$.
+> (1) (Existence). For every $`X^{\mathrm{in}} \in 𝔈_{\mathrm{df}}`$ there is a solution $`X \in C_t([0,\infty)\to 𝔈)`$ of (CSS-DT) with $`X(0) = X^{\mathrm{in}}`$.
 >
-> - (2) (Unconditional uniqueness). If $`X, X' \in C_t([0,\infty)\to\mathfrak E)`$ are solutions with $`X(0) = X'(0) \in \mathfrak E_{\mathrm{df}}`$, then $`X(t) = X'(t)`$ for all $`t \ge 0`$.
+> (2) (Unconditional uniqueness). If $`X, X' \in C_t([0,\infty)\to 𝔈)`$ are solutions with $`X(0) = X'(0) \in 𝔈_{\mathrm{df}}`$, then $`X(t) = X'(t)`$ for all $`t \ge 0`$.
 >
-> - (3) (Continuous dependence). For every $`T \gt 0`$ the data-to-solution map $`\mathfrak E_{\mathrm{df}} \to C_t([0,T]\to\mathfrak E)`$ is continuous, for the topology of uniform convergence on $`[0,T]`$.
+> (3) (Continuous dependence). For every $`T \gt 0`$ the data-to-solution map $`𝔈_{\mathrm{df}} \to C_t([0,T]\to 𝔈)`$ is continuous, for the topology of uniform convergence on $`[0,T]`$.
 >
-> - (4) (Conservation laws). If $`X`$ is a solution with $`X(0) \in \mathfrak E_{\mathrm{df}}`$, then for all $`t \ge 0`$
+> (4) (Conservation laws). If $`X`$ is a solution with $`X(0) \in 𝔈_{\mathrm{df}}`$, then for all $`t \ge 0`$
 >
->   ```math
->   \mathcal E_{\mathrm{AH}}[X(t)] = \mathcal E_{\mathrm{AH}}[X(0)]\,, \qquad \deg[X(t)] = \deg[X(0)]\,.
->   ```
+> ```math
+> ℰ_{\mathrm{AH}}[X(t)] = ℰ_{\mathrm{AH}}[X(0)]\,, \qquad \deg[X(t)] = \deg[X(0)]\,.
+> ```
 
 *Lean proof.* [`../../Solution.lean`](../../Solution.lean). `global_wellposedness`. The same statement, with all definitions it uses and without the proof, is in [`../../Challenge.lean`](../../Challenge.lean). These definitions are repeated from the library; `Solution.lean` shows that the two versions agree. The parts are put together in `global_wellposedness_main`, in [`../Conclusion/Main.lean`](../Conclusion/Main.lean).
 
@@ -132,7 +134,7 @@ theorem global_wellposedness {lam : ℝ} (hlam : 0 < lam) :
 
 The conservation laws follow from Theorem 11.1, by which rough solutions are limits of smooth solutions, and from the following lemma.
 
-> <a id="st-1-2p"></a>**Lemma 1.2′ (Conservation laws for limits of smooth solutions).** Let $`\lambda \ge 0`$, and let $`X^{[n]}`$ be smooth solutions of (CSS) on $`[0,T]\times\mathbb R^2`$, in any gauge. Suppose that $`\mathrm{dist}_{\mathfrak E}(X^{[n]}(t),X(t)) \to 0`$ for every $`t \in [0,T]`$. Then $`\mathcal E_{\mathrm{AH}}[X(t)] = \mathcal E_{\mathrm{AH}}[X(0)]`$ and $`\deg[X(t)] = \deg[X(0)]`$ for all $`t \in [0,T]`$.
+> <a id="st-1-2p"></a>**Lemma 1.2′ (Conservation laws for limits of smooth solutions).** Let $`\lambda \ge 0`$, and let $`X^{[n]}`$ be smooth solutions of (CSS) on $`[0,T]\times ℝ^2`$, in any gauge. Suppose that $`\mathrm{dist}_{𝔈}(X^{[n]}(t),X(t)) \to 0`$ for every $`t \in [0,T]`$. Then $`ℰ_{\mathrm{AH}}[X(t)] = ℰ_{\mathrm{AH}}[X(0)]`$ and $`\deg[X(t)] = \deg[X(0)]`$ for all $`t \in [0,T]`$.
 
 *Lean proof.* [`Conservation.lean`](Conservation.lean).
 
@@ -142,6 +144,6 @@ The conservation laws follow from Theorem 11.1, by which rough solutions are lim
 
 ## 4. Differences from the paper
 
-- (a) **Solutions.** The notion of a solution in $`C_t(I\to\mathfrak E)`$ is not defined in the paper. Definition 1.1′ is our reading.
-- (b) **Initial data and uniqueness.** Equalities in $`\mathfrak E`$, such as $`X(0) = X^{\mathrm{in}}`$, hold almost everywhere in $`x`$.
+- (a) **Solutions.** The notion of a solution in $`C_t(I\to 𝔈)`$ is not defined in the paper. Definition 1.1′ is our reading.
+- (b) **Initial data and uniqueness.** Equalities in $`𝔈`$, such as $`X(0) = X^{\mathrm{in}}`$, hold almost everywhere in $`x`$.
 - (c) **Not formalised.** The Bogomoln'yi identity, Theorem 1.3, Corollary 1.4 and the remarks of the introduction are not formalised. Theorem 1.3 is taken from an earlier paper, *Convergence of the self-dual abelian Higgs gradient flow*, and Corollary 1.4 depends on it. Nothing else in this project uses these statements.

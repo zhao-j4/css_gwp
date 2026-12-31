@@ -21,7 +21,7 @@ This folder contains a Lean 4 formalisation, with complete proofs, of Appendix B
 | In the paper | Subject | Lean file |
 | :-- | :-- | :-- |
 | Propositions B.1, B.2 | examples of smooth configurations | [`Examples.lean`](Examples.lean) |
-| Proposition B.3 | $`\mathfrak E_\phi`$ is not contained in familiar spaces | [`NonEmbedding.lean`](NonEmbedding.lean) |
+| Proposition B.3 | $`𝔈_\phi`$ is not contained in familiar spaces | [`NonEmbedding.lean`](NonEmbedding.lean) |
 | Proposition B.4 | smoothness of $`A`$ in Coulomb gauge | [`ConnSmooth.lean`](ConnSmooth.lean) |
 | Proposition B.5 | smoothness of $`\phi`$ in Coulomb gauge | [`ScalarSmooth.lean`](ScalarSmooth.lean) |
 | Proposition B.6 | Lipschitz continuity of the energy | [`Lipschitz.lean`](Lipschitz.lean) |
@@ -35,9 +35,9 @@ This folder contains a Lean 4 formalisation, with complete proofs, of Appendix B
 
 ## 2. Conventions and definitions
 
-The conventions of the guides to Sections 2 and 3 remain in force. In particular, all norms take values in $`[0,\infty]`$, the indices $`1,2`$ of the paper are `0,1` in Lean, and an element of $`\mathfrak E`$ is a term `X` of the structure `FEConfig`, which contains the weak derivatives of $`A`$ and $`\phi`$. That $`(A,\phi) \in \mathfrak E`$ is a smooth configuration, $`(A,\phi) \in \mathfrak E^\infty`$, is `IsSmoothConfig`: the covariant derivatives $`\mathbf D^{(n)}\phi`$, $`n \ge 1`$, and the derivatives $`\nabla^{(n)}F_{12}`$, $`n \ge 0`$, are in $`L^2(\mathbb R^2)`$. The elements of $`\mathfrak E`$ and $`\mathfrak E^\infty`$ are not assumed to be smooth in the usual sense.
+The conventions of the guides to Sections 2 and 3 remain in force. In particular, all norms take values in $`[0,\infty]`$, the indices $`1,2`$ of the paper are `0,1` in Lean, and an element of $`𝔈`$ is a term `X` of the structure `FEConfig`, which contains the weak derivatives of $`A`$ and $`\phi`$. That $`(A,\phi) \in 𝔈`$ is a smooth configuration, $`(A,\phi) \in 𝔈^\infty`$, is `IsSmoothConfig`: the covariant derivatives $`𝐃^{(n)}\phi`$, $`n \ge 1`$, and the derivatives $`\nabla^{(n)}F_{12}`$, $`n \ge 0`$, are in $`L^2(ℝ^2)`$. The elements of $`𝔈`$ and $`𝔈^\infty`$ are not assumed to be smooth in the usual sense.
 
-**The examples.** Let $`\rho`$ be a smooth function of the radius with $`\rho(r) = 1`$ for $`|r| \le 1`$ and $`\rho(r) = 0`$ for large $`r`$ (`IsCutoff`; such functions exist by `exists_isCutoff`). For $`n \in \mathbb Z`$ and $`\alpha, \gamma \in \mathbb R`$, the configuration $`(A^{(n,\alpha,\gamma)},\phi^{(n,\alpha,\gamma)})`$ of the paper is
+**The examples.** Let $`\rho`$ be a smooth function of the radius with $`\rho(r) = 1`$ for $`|r| \le 1`$ and $`\rho(r) = 0`$ for large $`r`$ (`IsCutoff`; such functions exist by `exists_isCutoff`). For $`n \in ℤ`$ and $`\alpha, \gamma \in ℝ`$, the configuration $`(A^{(n,\alpha,\gamma)},\phi^{(n,\alpha,\gamma)})`$ of the paper is
 
 ```math
 A_r = 0\,, \qquad A_\theta = (1-\rho(r))(n+\alpha\cos\theta)\,, \qquad \phi = (1-\rho(r))\,e^{i\log^\gamma(2+r)}\,e^{i(n\theta+\alpha\sin\theta)}\,.
@@ -45,14 +45,14 @@ A_r = 0\,, \qquad A_\theta = (1-\rho(r))(n+\alpha\cos\theta)\,, \qquad \phi = (1
 
 In Lean it is given in Cartesian coordinates by `exConn` and `exScalar`. That these agree with the formulas above is `example_polar`, in [`Examples.lean`](Examples.lean).
 
-**Weak derivatives.** A family $`(V_J)_{|J| \le N}`$ of weak derivatives $`V_J = \partial_Jf`$ of a function $`f`$ is a *weak jet* (`IsWeakJet`); for covariant derivatives $`\mathbf D_J\Phi`$ the corresponding notion is `IsCovJet`. The norms are
+**Weak derivatives.** A family $`(V_J)_{|J| \le N}`$ of weak derivatives $`V_J = \partial_Jf`$ of a function $`f`$ is a *weak jet* (`IsWeakJet`); for covariant derivatives $`𝐃_J\Phi`$ the corresponding notion is `IsCovJet`. The norms are
 
 ```math
 \begin{align*}
-\bigl\| f \bigr\|_{H^N} &= \sum_{|J| \le N}\bigl\| V_J \bigr\|_{L^2}\,, && \texttt{sobNorm}\,,\\
-\bigl\| f \bigr\|_{X^N} &= \bigl\| f \bigr\|_{L^\infty} + \sum_{1 \le |J| \le N}\bigl\| V_J \bigr\|_{L^2}\,, && \texttt{zhidNorm}\,,\\
-\bigl\| A \bigr\|_{L^4} + \bigl\| \nabla A \bigr\|_{H^{N-1}} &= \sum_k\Bigl(\bigl\| A_k \bigr\|_{L^4} + \sum_{1 \le |J| \le N}\bigl\| \partial_JA_k \bigr\|_{L^2}\Bigr)\,, && \texttt{connNorm}\,,\\
-\bigl\| f \bigr\|_{L^p+L^q} &= \inf_{f = g+h}\bigl\| g \bigr\|_{L^p} + \bigl\| h \bigr\|_{L^q}\,, && \texttt{normSum}\,.
+\bigl\| f \bigr\|_{H^N} &= \sum_{|J| \le N}\bigl\| V_J \bigr\|_{L^2}\,, && \text{𝚜𝚘𝚋𝙽𝚘𝚛𝚖}\,,
+\\ \bigl\| f \bigr\|_{X^N} &= \bigl\| f \bigr\|_{L^\infty} + \sum_{1 \le |J| \le N}\bigl\| V_J \bigr\|_{L^2}\,, && \text{𝚣𝚑𝚒𝚍𝙽𝚘𝚛𝚖}\,,
+\\ \bigl\| A \bigr\|_{L^4} + \bigl\| \nabla A \bigr\|_{H^{N-1}} &= \sum_k\Bigl(\bigl\| A_k \bigr\|_{L^4} + \sum_{1 \le |J| \le N}\bigl\| \partial_JA_k \bigr\|_{L^2}\Bigr)\,, && \text{𝚌𝚘𝚗𝚗𝙽𝚘𝚛𝚖}\,,
+\\ \bigl\| f \bigr\|_{L^p+L^q} &= \inf_{f = g+h}\bigl\| g \bigr\|_{L^p} + \bigl\| h \bigr\|_{L^q}\,, && \text{𝚗𝚘𝚛𝚖𝚂𝚞𝚖}\,.
 \end{align*}
 ```
 
@@ -62,14 +62,14 @@ With covariant derivatives the first two are the norms of $`H^N_A`$ and $`X^N_A`
 
 ## 3. Examples of smooth configurations
 
-In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha,\alpha',\gamma,\gamma' \in \mathbb R`$.
+In this section $`\rho`$ is a cutoff as above, $`n \in ℤ`$, and $`\alpha,\alpha',\gamma,\gamma' \in ℝ`$.
 
-> <a id="st-b-1"></a>**Proposition B.1.** Let $`0 \le \gamma \lt \frac12`$. Then $`(A^{(n,\alpha,\gamma)},\phi^{(n,\alpha,\gamma)}) \in \mathfrak E^\infty \cap C^\infty(\mathbb R^2)`$. Moreover, $`F_{12}`$ and $`1-|\phi|^2`$ vanish for large $`|x|`$.
+> <a id="st-b-1"></a>**Proposition B.1.** Let $`0 \le \gamma \lt \frac12`$. Then $`(A^{(n,\alpha,\gamma)},\phi^{(n,\alpha,\gamma)}) \in 𝔈^\infty \cap C^\infty(ℝ^2)`$. Moreover, $`F_{12}`$ and $`1-|\phi|^2`$ vanish for large $`|x|`$.
 
 *Lean proof.* [`Examples.lean`](Examples.lean).
 
 - (a) `example_smooth`,
-- (b) `example_angular`, for the formula $`\mathbf D_\theta\phi = i\rho\,(n+\alpha\cos\theta)\,\phi`$ used in the proof. ∎
+- (b) `example_angular`, for the formula $`𝐃_\theta\phi = i\rho\,(n+\alpha\cos\theta)\,\phi`$ used in the proof. ∎
 
 > <a id="st-b-2"></a>**Proposition B.2.** For $`x \ne 0`$ one has $`\partial^jA^{(n,\alpha,\gamma)}_j = -r^{-2}\alpha(1-\rho)\sin\theta`$. In particular, $`(A^{(n,\alpha,\gamma)},\phi^{(n,\alpha,\gamma)})`$ is in Coulomb gauge if and only if $`\alpha = 0`$.
 
@@ -78,13 +78,13 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 - (a) `example_div`, for the divergence,
 - (b) `example_coulomb_iff`, for the equivalence. ∎
 
-> <a id="st-b-3"></a>**Proposition B.3.** Let $`\mathfrak E_\phi = \{\phi : (A,\phi) \in \mathfrak E \text{ for some } A\}`$.
+> <a id="st-b-3"></a>**Proposition B.3.** Let $`𝔈_\phi = \{\phi : (A,\phi) \in 𝔈 \text{ for some } A\}`$.
 >
-> - (1) If $`\gamma,\gamma' \in [0,\frac12)`$ and $`\gamma \ne \gamma'`$, then $`\phi^{(n,\alpha,\gamma)} - \phi^{(n,\alpha,\gamma')} \notin L^p(\mathbb R^2)`$ for every $`1 \le p \lt \infty`$. In particular, $`\mathfrak E_\phi \not\subseteq \mathring{\vphantom{A}\phi} + L^p(\mathbb R^2)`$ for every function $`\mathring{\vphantom{A}\phi} : \mathbb R^2 \to \mathbb C`$.
-> - (2) If $`n \ne 0`$, then $`\nabla\phi^{(n,\alpha,\gamma)} \notin L^2(\mathbb R^2)`$. In particular, $`\mathfrak E_\phi \not\subseteq \dot H^1(\mathbb R^2)`$.
-> - (3) If $`\alpha \ne \alpha'`$, then $`(\nabla - iA^{(n,\alpha,\gamma)})\phi^{(n,\alpha',\gamma)} \notin L^2(\mathbb R^2)`$. In particular, $`\mathfrak E_\phi \not\subseteq \dot H^1_{\mathring A}(\mathbb R^2)`$ for every connection $`1`$-form $`\mathring A : \mathbb R^2 \to \mathbb R^2`$.
+> - (1) If $`\gamma,\gamma' \in [0,\frac12)`$ and $`\gamma \ne \gamma'`$, then $`\phi^{(n,\alpha,\gamma)} - \phi^{(n,\alpha,\gamma')} \notin L^p(ℝ^2)`$ for every $`1 \le p \lt \infty`$. In particular, $`𝔈_\phi \not\subseteq \mathring{\phi} + L^p(ℝ^2)`$ for every function $`\mathring{\phi} : ℝ^2 \to ℂ`$.
+> - (2) If $`n \ne 0`$, then $`\nabla\phi^{(n,\alpha,\gamma)} \notin L^2(ℝ^2)`$. In particular, $`𝔈_\phi \not\subseteq \dot H^1(ℝ^2)`$.
+> - (3) If $`\alpha \ne \alpha'`$, then $`(\nabla - iA^{(n,\alpha,\gamma)})\phi^{(n,\alpha',\gamma)} \notin L^2(ℝ^2)`$. In particular, $`𝔈_\phi \not\subseteq \dot H^1_{\mathring A}(ℝ^2)`$ for every connection $`1`$-form $`\mathring A : ℝ^2 \to ℝ^2`$.
 >
-> In each of the three cases, the element of $`\mathfrak E_\phi`$ outside the given space can be chosen from a smooth configuration.
+> In each of the three cases, the element of $`𝔈_\phi`$ outside the given space can be chosen from a smooth configuration.
 
 *Lean proof.* [`NonEmbedding.lean`](NonEmbedding.lean).
 
@@ -96,33 +96,33 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 
 ## 4. Space of smooth configurations
 
-> <a id="st-b-4"></a>**Proposition B.4 ($`A`$ is smooth).** Let $`(A,\phi) \in \mathfrak E^\infty`$ be in Coulomb gauge. Then $`A \in C^\infty(\mathbb R^2)`$, after a modification on a null set. Moreover $`\nabla^{(n)}A \in L^\infty(\mathbb R^2)`$ for $`n \ge 0`$ and $`\nabla^{(n)}A \in L^2(\mathbb R^2)`$ for $`n \ge 1`$, and if
+> <a id="st-b-4"></a>**Proposition B.4 ($`A`$ is smooth).** Let $`(A,\phi) \in 𝔈^\infty`$ be in Coulomb gauge. Then $`A \in C^\infty(ℝ^2)`$, after a modification on a null set. Moreover $`\nabla^{(n)}A \in L^\infty(ℝ^2)`$ for $`n \ge 0`$ and $`\nabla^{(n)}A \in L^2(ℝ^2)`$ for $`n \ge 1`$, and if
 >
 > ```math
-> \bigl\| \tfrac12(1-|\phi|^2) \bigr\|_{L^2} \le M\,, \qquad \bigl\| F_{12} \bigr\|_{H^{n+1}} \le M\,, \qquad \bigl\| \mathbf D^{(\le1)}\mathbf D\phi \bigr\|_{L^2} \le M\,,
+> \bigl\| \tfrac12(1-|\phi|^2) \bigr\|_{L^2} \le M\,, \qquad \bigl\| F_{12} \bigr\|_{H^{n+1}} \le M\,, \qquad \bigl\| 𝐃^{(\le1)}𝐃\phi \bigr\|_{L^2} \le M\,,
 > ```
 >
 > then
 >
 > ```math
-> \bigl\| \nabla^{(n)}A \bigr\|_{L^\infty} \le C_n(M)\,. \tag{B.1}
+> \bigl\| \nabla^{(n)}A \bigr\|_{L^\infty} \le C_n(M)\,. \qquad \text{(B.1)}
 > ```
 
 *Lean proof.* [`ConnSmooth.lean`](ConnSmooth.lean).
 
 - (a) `conn_smooth`, for the smoothness and the qualitative bounds,
-- (b) `conn_bound`, for (B.1). It needs only $`\mathbf D\phi`$, $`\mathbf D^{(2)}\phi`$ and $`n+1`$ derivatives of $`F_{12}`$. ∎
+- (b) `conn_bound`, for (B.1). It needs only $`𝐃\phi`$, $`𝐃^{(2)}\phi`$ and $`n+1`$ derivatives of $`F_{12}`$. ∎
 
-> <a id="st-b-5"></a>**Proposition B.5 ($`\phi`$ is smooth).** Let $`(A,\phi) \in \mathfrak E^\infty`$ be in Coulomb gauge. Then $`\phi \in C^\infty(\mathbb R^2)`$, after a modification on a null set, and $`\nabla^{(n)}\phi \in L^\infty(\mathbb R^2)`$ for $`n \ge 0`$. If
+> <a id="st-b-5"></a>**Proposition B.5 ($`\phi`$ is smooth).** Let $`(A,\phi) \in 𝔈^\infty`$ be in Coulomb gauge. Then $`\phi \in C^\infty(ℝ^2)`$, after a modification on a null set, and $`\nabla^{(n)}\phi \in L^\infty(ℝ^2)`$ for $`n \ge 0`$. If
 >
 > ```math
-> \bigl\| \mathbf D^{(\le n+1)}\mathbf D\phi \bigr\|_{L^2} \le M\,, \qquad \bigl\| \tfrac12(1-|\phi|^2) \bigr\|_{L^2} \le M\,, \qquad \bigl\| F_{12} \bigr\|_{H^n} \le M\,,
+> \bigl\| 𝐃^{(\le n+1)}𝐃\phi \bigr\|_{L^2} \le M\,, \qquad \bigl\| \tfrac12(1-|\phi|^2) \bigr\|_{L^2} \le M\,, \qquad \bigl\| F_{12} \bigr\|_{H^n} \le M\,,
 > ```
 >
 > then
 >
 > ```math
-> \bigl\| \nabla^{(n)}\phi \bigr\|_{L^\infty} \le C_n(M)\,. \tag{B.2}
+> \bigl\| \nabla^{(n)}\phi \bigr\|_{L^\infty} \le C_n(M)\,. \qquad \text{(B.2)}
 > ```
 
 *Lean proof.* [`ScalarSmooth.lean`](ScalarSmooth.lean).
@@ -136,44 +136,44 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 
 > <a id="st-b-6"></a>**Proposition B.6 (Lipschitz continuity of abelian Higgs energy).** The following estimates hold with absolute constants.
 >
-> - (1) If $`\Phi,\Psi \in (L^4+L^\infty)(\mathbb R^2)`$ and $`\Phi-\Psi \in H^1(\mathbb R^2)`$, then
+> (1) If $`\Phi,\Psi \in (L^4+L^\infty)(ℝ^2)`$ and $`\Phi-\Psi \in H^1(ℝ^2)`$, then
 >
->   ```math
->   \bigl\| |\Phi|^2-|\Psi|^2 \bigr\|_{L^2} \lesssim \bigl(\bigl\| \Phi \bigr\|_{L^4+L^\infty} + \bigl\| \Psi \bigr\|_{L^4+L^\infty}\bigr)\bigl\| \Phi-\Psi \bigr\|_{H^1}\,. \tag{B.3}
->   ```
+> ```math
+> \bigl\| |\Phi|^2-|\Psi|^2 \bigr\|_{L^2} \lesssim \bigl(\bigl\| \Phi \bigr\|_{L^4+L^\infty} + \bigl\| \Psi \bigr\|_{L^4+L^\infty}\bigr)\bigl\| \Phi-\Psi \bigr\|_{H^1}\,. \qquad \text{(B.3)}
+> ```
 >
->   If $`\mathring{\vphantom{A}\Phi} \in (L^4+L^\infty)(\mathbb R^2)`$ and $`u,v \in H^1(\mathbb R^2)`$, then
+> If $`\mathring{\Phi} \in (L^4+L^\infty)(ℝ^2)`$ and $`u,v \in H^1(ℝ^2)`$, then
 >
->   ```math
->   \bigl\| |\mathring{\vphantom{A}\Phi}+u|^2-|\mathring{\vphantom{A}\Phi}+v|^2 \bigr\|_{L^2} \lesssim \bigl(\bigl\| \mathring{\vphantom{A}\Phi} \bigr\|_{L^4+L^\infty} + \bigl\| u \bigr\|_{H^1} + \bigl\| v \bigr\|_{H^1}\bigr)\bigl\| u-v \bigr\|_{H^1}\,. \tag{B.4}
->   ```
+> ```math
+> \bigl\| |\mathring{\Phi}+u|^2-|\mathring{\Phi}+v|^2 \bigr\|_{L^2} \lesssim \bigl(\bigl\| \mathring{\Phi} \bigr\|_{L^4+L^\infty} + \bigl\| u \bigr\|_{H^1} + \bigl\| v \bigr\|_{H^1}\bigr)\bigl\| u-v \bigr\|_{H^1}\,. \qquad \text{(B.4)}
+> ```
 >
-> - (2) If $`A,B \in H^1_{\mathrm{loc}}(\mathbb R^2)`$ and $`\nabla(A-B) \in L^2(\mathbb R^2)`$, then
+> (2) If $`A,B \in H^1_{\mathrm{loc}}(ℝ^2)`$ and $`\nabla(A-B) \in L^2(ℝ^2)`$, then
 >
->   ```math
->   \bigl\| (F_A)_{12}-(F_B)_{12} \bigr\|_{L^2} \le \bigl\| \nabla(A-B) \bigr\|_{L^2}\,. \tag{B.5}
->   ```
+> ```math
+> \bigl\| (F_A)_{12}-(F_B)_{12} \bigr\|_{L^2} \le \bigl\| \nabla(A-B) \bigr\|_{L^2}\,. \qquad \text{(B.5)}
+> ```
 >
->   If $`\mathring A \in H^1_{\mathrm{loc}}(\mathbb R^2)`$ and $`a,b \in H^1(\mathbb R^2)`$, then
+> If $`\mathring A \in H^1_{\mathrm{loc}}(ℝ^2)`$ and $`a,b \in H^1(ℝ^2)`$, then
 >
->   ```math
->   \bigl\| (F_{\mathring A+a})_{12}-(F_{\mathring A+b})_{12} \bigr\|_{L^2} \le \bigl\| a-b \bigr\|_{H^1}\,. \tag{B.6}
->   ```
+> ```math
+> \bigl\| (F_{\mathring A+a})_{12}-(F_{\mathring A+b})_{12} \bigr\|_{L^2} \le \bigl\| a-b \bigr\|_{H^1}\,. \qquad \text{(B.6)}
+> ```
 >
-> - (3) Let $`\Phi \in (L^4+L^\infty)(\mathbb R^2)`$ and $`B \in L^4(\mathbb R^2)`$, let $`\mathbf D_A\Phi`$ and $`\mathbf D_B\Psi`$ exist as weak derivatives, and let $`A-B, \Phi-\Psi \in H^1(\mathbb R^2)`$. Then
+> (3) Let $`\Phi \in (L^4+L^\infty)(ℝ^2)`$ and $`B \in L^4(ℝ^2)`$, let $`𝐃_A\Phi`$ and $`𝐃_B\Psi`$ exist as weak derivatives, and let $`A-B, \Phi-\Psi \in H^1(ℝ^2)`$. Then
 >
->   ```math
->   \bigl\| \mathbf D_A\Phi-\mathbf D_B\Psi \bigr\|_{L^2} \lesssim \bigl(1 + \bigl\| \Phi \bigr\|_{L^4+L^\infty} + \bigl\| B \bigr\|_{L^4}\bigr)\bigl\| (A,\Phi)-(B,\Psi) \bigr\|_{H^1}\,. \tag{B.7}
->   ```
+> ```math
+> \bigl\| 𝐃_A\Phi-𝐃_B\Psi \bigr\|_{L^2} \lesssim \bigl(1 + \bigl\| \Phi \bigr\|_{L^4+L^\infty} + \bigl\| B \bigr\|_{L^4}\bigr)\bigl\| (A,\Phi)-(B,\Psi) \bigr\|_{H^1}\,. \qquad \text{(B.7)}
+> ```
 >
->   If $`\mathring{\vphantom{A}\Phi} \in (L^4+L^\infty)(\mathbb R^2)`$ and $`\mathring A \in L^4(\mathbb R^2)`$, if $`\mathbf D_{\mathring A+a}(\mathring{\vphantom{A}\Phi}+u)`$ and $`\mathbf D_{\mathring A+b}(\mathring{\vphantom{A}\Phi}+v)`$ exist as weak derivatives, and if $`(a,u),(b,v) \in H^1(\mathbb R^2)`$, then
+> If $`\mathring{\Phi} \in (L^4+L^\infty)(ℝ^2)`$ and $`\mathring A \in L^4(ℝ^2)`$, if $`𝐃_{\mathring A+a}(\mathring{\Phi}+u)`$ and $`𝐃_{\mathring A+b}(\mathring{\Phi}+v)`$ exist as weak derivatives, and if $`(a,u),(b,v) \in H^1(ℝ^2)`$, then
 >
->   ```math
->   \begin{align*}
->   &\bigl\| \mathbf D_{\mathring A+a}(\mathring{\vphantom{A}\Phi}+u)-\mathbf D_{\mathring A+b}(\mathring{\vphantom{A}\Phi}+v) \bigr\|_{L^2} \tag{B.8}\\
->   &\qquad \lesssim \bigl(1 + \bigl\| \mathring{\vphantom{A}\Phi} \bigr\|_{L^4+L^\infty} + \bigl\| \mathring A \bigr\|_{L^4} + \bigl\| u \bigr\|_{L^4} + \bigl\| b \bigr\|_{L^4}\bigr)\bigl\| (a,u)-(b,v) \bigr\|_{H^1}\,.
->   \end{align*}
->   ```
+> ```math
+> \begin{align*}
+> &\bigl\| 𝐃_{\mathring A+a}(\mathring{\Phi}+u)-𝐃_{\mathring A+b}(\mathring{\Phi}+v) \bigr\|_{L^2} &&\text{(B.8)}
+> \\ &\qquad \lesssim \bigl(1 + \bigl\| \mathring{\Phi} \bigr\|_{L^4+L^\infty} + \bigl\| \mathring A \bigr\|_{L^4} + \bigl\| u \bigr\|_{L^4} + \bigl\| b \bigr\|_{L^4}\bigr)\bigl\| (a,u)-(b,v) \bigr\|_{H^1}\,.
+> \end{align*}
+> ```
 
 *Lean proof.* [`Lipschitz.lean`](Lipschitz.lean).
 
@@ -187,13 +187,13 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 > <a id="st-b-7"></a>**Lemma B.7 (Schematic magnetic derivative identity).** Let $`J`$ be a word of length $`n+1`$ in the indices $`1,2`$. There are finitely many terms
 >
 > ```math
-> \tau(A-B,\Phi) = \partial_{K_1}(A-B)_{\ell_1}\cdots\partial_{K_m}(A-B)_{\ell_m}\,\mathbf D_{B,L}\Phi\,, \qquad m \ge 1\,, \quad m + |K_1| + \cdots + |K_m| + |L| = n+1\,,
+> \tau(A-B,\Phi) = \partial_{K_1}(A-B)_{\ell_1}\cdots\partial_{K_m}(A-B)_{\ell_m}\,𝐃_{B,L}\Phi\,, \qquad m \ge 1\,, \quad m + |K_1| + \cdots + |K_m| + |L| = n+1\,,
 > ```
 >
-> and coefficients $`c_\tau \in \mathbb C`$, which depend only on $`J`$, such that for all smooth $`A`$, $`B`$ and $`\Phi`$
+> and coefficients $`c_\tau \in ℂ`$, which depend only on $`J`$, such that for all smooth $`A`$, $`B`$ and $`\Phi`$
 >
 > ```math
-> \mathbf D_{A,J}\Phi = \mathbf D_{B,J}\Phi + \sum_\tau c_\tau\,\tau(A-B,\Phi)\,. \tag{B.9}
+> 𝐃_{A,J}\Phi = 𝐃_{B,J}\Phi + \sum_\tau c_\tau\,\tau(A-B,\Phi)\,. \qquad \text{(B.9)}
 > ```
 
 *Lean proof.* [`Schematic.lean`](Schematic.lean).
@@ -202,19 +202,19 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 
 > <a id="st-b-8"></a>**Lemma B.8 (Equivalence of magnetic Sobolev norms).** Let $`n \ge 2`$.
 >
-> - (1) If $`B \in L^2_{\mathrm{loc}}(\mathbb R^2)`$, $`A-B \in H^{n-1}(\mathbb R^2)`$ and $`\Phi \in H^n_B(\mathbb R^2)`$, then $`\Phi \in H^n_A(\mathbb R^2)`$ and
+> (1) If $`B \in L^2_{\mathrm{loc}}(ℝ^2)`$, $`A-B \in H^{n-1}(ℝ^2)`$ and $`\Phi \in H^n_B(ℝ^2)`$, then $`\Phi \in H^n_A(ℝ^2)`$ and
 >
->   ```math
->   \bigl\| \Phi \bigr\|_{H^n_A} \lesssim_n \bigl(1 + \bigl\| A-B \bigr\|_{H^{n-1}}^n\bigr)\bigl\| \Phi \bigr\|_{H^n_B}\,. \tag{B.10}
->   ```
+> ```math
+> \bigl\| \Phi \bigr\|_{H^n_A} \lesssim_n \bigl(1 + \bigl\| A-B \bigr\|_{H^{n-1}}^n\bigr)\bigl\| \Phi \bigr\|_{H^n_B}\,. \qquad \text{(B.10)}
+> ```
 >
->   Exchanging $`A`$ and $`B`$ gives the lower bound in the paper.
+> Exchanging $`A`$ and $`B`$ gives the lower bound in the paper.
 >
-> - (2) Let $`A \in L^4(\mathbb R^2)`$ and $`\nabla A \in H^{n-2}(\mathbb R^2)`$. Then $`\Phi \in H^n(\mathbb R^2)`$ if and only if $`\Phi \in H^n_A(\mathbb R^2)`$, and
+> (2) Let $`A \in L^4(ℝ^2)`$ and $`\nabla A \in H^{n-2}(ℝ^2)`$. Then $`\Phi \in H^n(ℝ^2)`$ if and only if $`\Phi \in H^n_A(ℝ^2)`$, and
 >
->   ```math
->   \bigl(1 + \bigl\| A \bigr\|_{L^4}^n + \bigl\| \nabla A \bigr\|_{H^{n-2}}^n\bigr)^{-1}\bigl\| \Phi \bigr\|_{H^n} \lesssim_n \bigl\| \Phi \bigr\|_{H^n_A} \lesssim_n \bigl(1 + \bigl\| A \bigr\|_{L^4}^n + \bigl\| \nabla A \bigr\|_{H^{n-2}}^n\bigr)\bigl\| \Phi \bigr\|_{H^n}\,. \tag{B.11}
->   ```
+> ```math
+> \bigl(1 + \bigl\| A \bigr\|_{L^4}^n + \bigl\| \nabla A \bigr\|_{H^{n-2}}^n\bigr)^{-1}\bigl\| \Phi \bigr\|_{H^n} \lesssim_n \bigl\| \Phi \bigr\|_{H^n_A} \lesssim_n \bigl(1 + \bigl\| A \bigr\|_{L^4}^n + \bigl\| \nabla A \bigr\|_{H^{n-2}}^n\bigr)\bigl\| \Phi \bigr\|_{H^n}\,. \qquad \text{(B.11)}
+> ```
 
 *Lean proof.* [`MagneticSobolev.lean`](MagneticSobolev.lean).
 
@@ -223,21 +223,21 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 
 > <a id="st-b-9"></a>**Proposition B.9 (Lipschitz continuity of higher-order derivatives).** Let $`n \ge 0`$.
 >
-> - (1) Let $`A,B \in L^4(\mathbb R^2)`$, $`\nabla A \in H^{n-1}(\mathbb R^2)`$, $`A-B \in H^n(\mathbb R^2)`$, $`\Phi \in X^n_A(\mathbb R^2)`$ and $`\Phi-\Psi \in H^{n+1}(\mathbb R^2)`$, and let the weak derivatives $`\mathbf D_A^{(m)}\Phi`$ and $`\mathbf D_B^{(m)}\Psi`$ exist for $`m \le n+1`$. Then
+> (1) Let $`A,B \in L^4(ℝ^2)`$, $`\nabla A \in H^{n-1}(ℝ^2)`$, $`A-B \in H^n(ℝ^2)`$, $`\Phi \in X^n_A(ℝ^2)`$ and $`\Phi-\Psi \in H^{n+1}(ℝ^2)`$, and let the weak derivatives $`𝐃_A^{(m)}\Phi`$ and $`𝐃_B^{(m)}\Psi`$ exist for $`m \le n+1`$. Then
 >
->   ```math
->   \bigl\| \mathbf D_A^{(n+1)}\Phi-\mathbf D_B^{(n+1)}\Psi \bigr\|_{L^2} \le C_n\bigl(\bigl\| A-B \bigr\|_{H^n} + \bigl\| \Phi-\Psi \bigr\|_{H^{n+1}}\bigr)\,, \tag{B.12}
->   ```
+> ```math
+> \bigl\| 𝐃_A^{(n+1)}\Phi-𝐃_B^{(n+1)}\Psi \bigr\|_{L^2} \le C_n\bigl(\bigl\| A-B \bigr\|_{H^n} + \bigl\| \Phi-\Psi \bigr\|_{H^{n+1}}\bigr)\,, \qquad \text{(B.12)}
+> ```
 >
->   where $`C_n`$ depends on $`\bigl\| A \bigr\|_{L^4}`$, $`\bigl\| \nabla A \bigr\|_{H^{n-1}}`$, $`\bigl\| A-B \bigr\|_{H^n}`$ and $`\bigl\| \Phi \bigr\|_{X^n_A}`$, for $`n = 0`$ also on $`\bigl\| B \bigr\|_{L^4}`$, and for $`n = 1`$ also on $`\bigl\| \mathbf D_A^{(2)}\Phi \bigr\|_{L^2}`$.
+> where $`C_n`$ depends on $`\bigl\| A \bigr\|_{L^4}`$, $`\bigl\| \nabla A \bigr\|_{H^{n-1}}`$, $`\bigl\| A-B \bigr\|_{H^n}`$ and $`\bigl\| \Phi \bigr\|_{X^n_A}`$, for $`n = 0`$ also on $`\bigl\| B \bigr\|_{L^4}`$, and for $`n = 1`$ also on $`\bigl\| 𝐃_A^{(2)}\Phi \bigr\|_{L^2}`$.
 >
-> - (2) Let $`\mathring A \in L^4(\mathbb R^2)`$, $`\nabla\mathring A \in H^{n-1}(\mathbb R^2)`$, $`\mathring{\vphantom{A}\Phi} \in X^n_{\mathring A}(\mathbb R^2)`$ and $`(a,u),(b,v) \in (H^n \times H^{n+1})(\mathbb R^2)`$, and let the weak derivatives $`\mathbf D_{\mathring A}^{(m)}\mathring{\vphantom{A}\Phi}`$, $`\mathbf D_{\mathring A+a}^{(m)}(\mathring{\vphantom{A}\Phi}+u)`$ and $`\mathbf D_{\mathring A+b}^{(m)}(\mathring{\vphantom{A}\Phi}+v)`$ exist for $`m \le n+1`$. Then
+> (2) Let $`\mathring A \in L^4(ℝ^2)`$, $`\nabla\mathring A \in H^{n-1}(ℝ^2)`$, $`\mathring{\Phi} \in X^n_{\mathring A}(ℝ^2)`$ and $`(a,u),(b,v) \in (H^n \times H^{n+1})(ℝ^2)`$, and let the weak derivatives $`𝐃_{\mathring A}^{(m)}\mathring{\Phi}`$, $`𝐃_{\mathring A+a}^{(m)}(\mathring{\Phi}+u)`$ and $`𝐃_{\mathring A+b}^{(m)}(\mathring{\Phi}+v)`$ exist for $`m \le n+1`$. Then
 >
->   ```math
->   \bigl\| \mathbf D_{\mathring A+a}^{(n+1)}(\mathring{\vphantom{A}\Phi}+u)-\mathbf D_{\mathring A+b}^{(n+1)}(\mathring{\vphantom{A}\Phi}+v) \bigr\|_{L^2} \le C_n\bigl\| (a,u)-(b,v) \bigr\|_{H^n \times H^{n+1}}\,, \tag{B.13}
->   ```
+> ```math
+> \bigl\| 𝐃_{\mathring A+a}^{(n+1)}(\mathring{\Phi}+u)-𝐃_{\mathring A+b}^{(n+1)}(\mathring{\Phi}+v) \bigr\|_{L^2} \le C_n\bigl\| (a,u)-(b,v) \bigr\|_{H^n \times H^{n+1}}\,, \qquad \text{(B.13)}
+> ```
 >
->   where $`C_n`$ depends on $`\bigl\| \mathring A \bigr\|_{L^4}`$, $`\bigl\| \nabla\mathring A \bigr\|_{H^{n-1}}`$, $`\bigl\| \mathring{\vphantom{A}\Phi} \bigr\|_{X^n_{\mathring A}}`$, $`\bigl\| (a,u) \bigr\|_{H^n \times X^n}`$ and $`\bigl\| (b,v) \bigr\|_{H^n \times X^n}`$, for $`n = 0`$ also on $`\bigl\| b \bigr\|_{L^4}`$, and for $`n = 1`$ also on $`\bigl\| \mathbf D_{\mathring A}^{(2)}\mathring{\vphantom{A}\Phi} \bigr\|_{L^2}`$ and $`\bigl\| \nabla^{(2)}u \bigr\|_{L^2}`$.
+> where $`C_n`$ depends on $`\bigl\| \mathring A \bigr\|_{L^4}`$, $`\bigl\| \nabla\mathring A \bigr\|_{H^{n-1}}`$, $`\bigl\| \mathring{\Phi} \bigr\|_{X^n_{\mathring A}}`$, $`\bigl\| (a,u) \bigr\|_{H^n \times X^n}`$ and $`\bigl\| (b,v) \bigr\|_{H^n \times X^n}`$, for $`n = 0`$ also on $`\bigl\| b \bigr\|_{L^4}`$, and for $`n = 1`$ also on $`\bigl\| 𝐃_{\mathring A}^{(2)}\mathring{\Phi} \bigr\|_{L^2}`$ and $`\bigl\| \nabla^{(2)}u \bigr\|_{L^2}`$.
 
 *Lean proof.* [`HigherLipschitz.lean`](HigherLipschitz.lean).
 
@@ -250,21 +250,21 @@ In this section $`\rho`$ is a cutoff as above, $`n \in \mathbb Z`$, and $`\alpha
 
 The main facts used in the proofs that are not in the paper are the following.
 
-- (a) <a id="sup-rep"></a> **Smooth representatives.** If all weak derivatives of $`f`$ exist and are in $`L^2_{\mathrm{loc}}(\mathbb R^2)`$, then $`f`$ agrees almost everywhere with a smooth function. [`SmoothRep.lean`](SmoothRep.lean): `exists_contDiff_rep`.
+(a) <a id="sup-rep"></a> **Smooth representatives.** If all weak derivatives of $`f`$ exist and are in $`L^2_{\mathrm{loc}}(ℝ^2)`$, then $`f`$ agrees almost everywhere with a smooth function. [`SmoothRep.lean`](SmoothRep.lean): `exists_contDiff_rep`.
 
-- (b) <a id="sup-jet"></a> **Derivatives of a divergence-free field.** Let $`A \in L^4(\mathbb R^2)`$, $`\nabla A \in L^2(\mathbb R^2)`$, $`\partial^jA_j = 0`$ and $`F = \partial_1A_2-\partial_2A_1`$. If $`F \in H^N(\mathbb R^2)`$ with $`0 \le N \le \infty`$, then $`A`$ has weak derivatives up to order $`N+1`$, and $`\bigl\| \nabla\partial_KA \bigr\|_{L^2} \lesssim \bigl\| \partial_KF \bigr\|_{L^2}`$ for $`|K| \le N`$. [`ConnSmooth/Jet.lean`](ConnSmooth/Jet.lean): `exists_coulomb_jet`.
+(b) <a id="sup-jet"></a> **Derivatives of a divergence-free field.** Let $`A \in L^4(ℝ^2)`$, $`\nabla A \in L^2(ℝ^2)`$, $`\partial^jA_j = 0`$ and $`F = \partial_1A_2-\partial_2A_1`$. If $`F \in H^N(ℝ^2)`$ with $`0 \le N \le \infty`$, then $`A`$ has weak derivatives up to order $`N+1`$, and $`\bigl\| \nabla\partial_KA \bigr\|_{L^2} \lesssim \bigl\| \partial_KF \bigr\|_{L^2}`$ for $`|K| \le N`$. [`ConnSmooth/Jet.lean`](ConnSmooth/Jet.lean): `exists_coulomb_jet`.
 
-- (c) <a id="sup-four"></a> **The $`L^4`$ bound.** If $`A \in L^4(\mathbb R^2)`$ is divergence-free and its curl $`F`$ is in $`L^{\frac43}(\mathbb R^2)`$, then $`\bigl\| A \bigr\|_{L^4} \lesssim \bigl\| F \bigr\|_{L^{\frac43}}`$. [`ConnSmooth/L4.lean`](ConnSmooth/L4.lean): `eLpNorm_four_le_curl_of_div_free`.
+(c) <a id="sup-four"></a> **The $`L^4`$ bound.** If $`A \in L^4(ℝ^2)`$ is divergence-free and its curl $`F`$ is in $`L^{\frac43}(ℝ^2)`$, then $`\bigl\| A \bigr\|_{L^4} \lesssim \bigl\| F \bigr\|_{L^{\frac43}}`$. [`ConnSmooth/L4.lean`](ConnSmooth/L4.lean): `eLpNorm_four_le_curl_of_div_free`.
 
-- (d) <a id="sup-leibniz"></a> **Leibniz rule.** If $`f`$ is real-valued and the products $`\partial_Jf\,\mathbf D_{J'}\Phi`$ and $`A\,\partial_Jf\,\mathbf D_{J'}\Phi`$ that occur are locally integrable, then $`f\Phi`$ has covariant weak derivatives, given by the Leibniz rule. [`ProductJet.lean`](ProductJet.lean): `IsCovJet.leibniz`.
+(d) <a id="sup-leibniz"></a> **Leibniz rule.** If $`f`$ is real-valued and the products $`\partial_Jf\,𝐃_{J'}\Phi`$ and $`A\,\partial_Jf\,𝐃_{J'}\Phi`$ that occur are locally integrable, then $`f\Phi`$ has covariant weak derivatives, given by the Leibniz rule. [`ProductJet.lean`](ProductJet.lean): `IsCovJet.leibniz`.
 
-- (e) <a id="sup-change"></a> **Change of connection.** Let $`n \ge 2`$, $`B \in L^2_{\mathrm{loc}}(\mathbb R^2)`$, $`A-B \in L^4(\mathbb R^2)`$, $`\nabla(A-B) \in H^{n-2}(\mathbb R^2)`$ and $`\Phi \in H^n_B(\mathbb R^2)`$. Then $`\Phi \in H^n_A(\mathbb R^2)`$, and
+(e) <a id="sup-change"></a> **Change of connection.** Let $`n \ge 2`$, $`B \in L^2_{\mathrm{loc}}(ℝ^2)`$, $`A-B \in L^4(ℝ^2)`$, $`\nabla(A-B) \in H^{n-2}(ℝ^2)`$ and $`\Phi \in H^n_B(ℝ^2)`$. Then $`\Phi \in H^n_A(ℝ^2)`$, and
 
-  ```math
-  \bigl\| \Phi \bigr\|_{H^n_A} \lesssim_n \bigl(1 + \bigl\| A-B \bigr\|_{L^4}^n + \bigl\| \nabla(A-B) \bigr\|_{H^{n-2}}^n\bigr)\bigl\| \Phi \bigr\|_{H^n_B}\,.
-  ```
+```math
+\bigl\| \Phi \bigr\|_{H^n_A} \lesssim_n \bigl(1 + \bigl\| A-B \bigr\|_{L^4}^n + \bigl\| \nabla(A-B) \bigr\|_{H^{n-2}}^n\bigr)\bigl\| \Phi \bigr\|_{H^n_B}\,.
+```
 
-  This contains both parts of [Lemma B.8](#st-b-8). [`ChangeConnection.lean`](ChangeConnection.lean): `covJet_change`.
+This contains both parts of [Lemma B.8](#st-b-8). [`ChangeConnection.lean`](ChangeConnection.lean): `covJet_change`.
 
 <a id="sec-changes"></a>
 
@@ -274,13 +274,13 @@ The main facts used in the proofs that are not in the paper are the following.
 
 1. <a id="it-range"></a> **Parameters of the examples.** The restriction $`0 \le \alpha \le \frac1{1000}`$ of the paper is not needed. [Proposition B.2](#st-b-2) and the first assertions in (2) and (3) of [Proposition B.3](#st-b-3) hold for all real $`\gamma`$.
 2. <a id="it-order"></a> **The norm in (B.10).** The paper has $`\bigl\| A-B \bigr\|_{H^n}`$ in the upper bound. The norm of $`H^{n-1}`$ is enough on both sides.
-3. <a id="it-const"></a> **The cases $`n = 0, 1`$ of [Proposition B.9](#st-b-9).** The paper assumes $`n \ge 2`$. The estimates (B.12) and (B.13) also hold for $`n = 0`$ and $`n = 1`$, with a constant that depends on one more quantity. For $`n = 0`$ this is $`\bigl\| B \bigr\|_{L^4}`$, because the other quantities do not control the term $`B(\Phi-\Psi)`$. For $`n = 1`$ it is $`\bigl\| \mathbf D_A^{(2)}\Phi \bigr\|_{L^2}`$: since $`A-B`$ is only in $`H^1`$ and not in $`L^\infty`$, the term $`(A-B)\cdot\mathbf D_A\Phi`$ is estimated in $`L^4 \cdot L^4`$.
-4. <a id="it-top"></a> **The top order in [Proposition B.9](#st-b-9).** The derivatives of order $`n+1`$ of $`\Phi`$ and $`\Psi`$ need not be in $`L^2`$, except for $`\mathbf D_A^{(2)}\Phi`$ when $`n = 1`$; only their difference is estimated.
+3. <a id="it-const"></a> **The cases $`n = 0, 1`$ of [Proposition B.9](#st-b-9).** The paper assumes $`n \ge 2`$. The estimates (B.12) and (B.13) also hold for $`n = 0`$ and $`n = 1`$, with a constant that depends on one more quantity. For $`n = 0`$ this is $`\bigl\| B \bigr\|_{L^4}`$, because the other quantities do not control the term $`B(\Phi-\Psi)`$. For $`n = 1`$ it is $`\bigl\| 𝐃_A^{(2)}\Phi \bigr\|_{L^2}`$: since $`A-B`$ is only in $`H^1`$ and not in $`L^\infty`$, the term $`(A-B)\cdot 𝐃_A\Phi`$ is estimated in $`L^4 \cdot L^4`$.
+4. <a id="it-top"></a> **The top order in [Proposition B.9](#st-b-9).** The derivatives of order $`n+1`$ of $`\Phi`$ and $`\Psi`$ need not be in $`L^2`$, except for $`𝐃_A^{(2)}\Phi`$ when $`n = 1`$; only their difference is estimated.
 
 ### 7.2. Arguments that differ from the paper
 
 5. <a id="it-schematic"></a> **Meaning of (B.9).** The schematic formula in the paper is replaced by an exact one: a finite sum with coefficients that do not depend on $`A`$, $`B`$, $`\Phi`$, where the number of factors and the number of derivatives in each term are specified.
-6. <a id="it-rep"></a> **Representatives.** The elements of $`\mathfrak E`$ are defined up to null sets, so [Proposition B.4](#st-b-4) and [Proposition B.5](#st-b-5) assert that there is a smooth representative.
+6. <a id="it-rep"></a> **Representatives.** The elements of $`𝔈`$ are defined up to null sets, so [Proposition B.4](#st-b-4) and [Proposition B.5](#st-b-5) assert that there is a smooth representative.
 
 ### 7.3. What is not formalised
 

@@ -87,7 +87,7 @@ Bogomol'nyi identity, and the heuristic remarks of the paper.
 
 ## Acknowledgements
 
-The formalisation is due to Claude Code, at the behest of Jason Zhao. Any crudeness or inaccuracies in the code should be attributed to the troglodytism of the aforementioned human and his technological naiveté. 
+The formalisation is due to Claude Code, at the behest of Jason Zhao. Any crudeness or inaccuracies in the code should be attributed to the troglodytism of the aforementioned human and his technological naiveté. This project was supported by the NSF CAREER Grant (NSF-DMS-1945615) and NSF DMS Analysis Grant (NSF-DMS-2452760).
 
 ## Licence
 

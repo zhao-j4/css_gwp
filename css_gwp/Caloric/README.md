@@ -20,10 +20,12 @@ This folder contains a Lean 4 formalisation, with complete proofs, of Section 3 
 
 **Files.** All links are relative to the folder `css_gwp/Caloric`, which contains this document. The definitions are in [`Defs.lean`](Defs.lean), [`MetricDefs.lean`](MetricDefs.lean) and [`ExtDefs.lean`](ExtDefs.lean); those that Theorem 1.2 needs (finite-energy configurations and their metric) are in [`../Basic.lean`](../Basic.lean). Section 2 of the paper is formalised in the folder `css_gwp/Magnetic`, which has its own guide, [`../Magnetic/README.md`](../Magnetic/README.md).
 
+**Notation.** In the paper, $`\mathrm{G}`$ is written in a box. GitHub does not display the box, so it is left out here.
+
 | In the paper | Subject | Lean file |
 | :-- | :-- | :-- |
 | Lemma 3.1 | covariant equations of motion | [`Equations.lean`](Equations.lean) |
-| Proposition 3.2 | smoothing and Strichartz estimates for $`\mathbf D\phi`$ | [`GradientSmoothing.lean`](GradientSmoothing.lean) |
+| Proposition 3.2 | smoothing and Strichartz estimates for $`𝐃\phi`$ | [`GradientSmoothing.lean`](GradientSmoothing.lean) |
 |  | estimates for the Gauss tension field | [`GaussTension.lean`](GaussTension.lean) |
 | Corollary 3.3 | charge density and $`L^\infty`$-bounds for $`\phi`$ | [`ScalarBounds.lean`](ScalarBounds.lean) |
 | Proposition 3.4 | higher-order energy estimates | [`HigherEnergy.lean`](HigherEnergy.lean) |
@@ -49,46 +51,46 @@ This folder contains a Lean 4 formalisation, with complete proofs, of Section 3 
 
 ## 2. Conventions and definitions
 
-The conventions of the guide to Section 2 remain in force. In particular, all norms take values in $`[0,\infty]`$, so an estimate with a finite right-hand side proves that the left-hand side is finite. The norm of $`\mathbf D^{(n)}\Phi`$ is the sum over all words of length $`n`$, the norm $`L^\infty_s`$ is a genuine supremum, and the indices $`1,2`$ of the paper are `0,1` in Lean. The final heat-time $`\underline s`$ is `S` in Lean.
+The conventions of the guide to Section 2 remain in force. In particular, all norms take values in $`[0,\infty]`$, so an estimate with a finite right-hand side proves that the left-hand side is finite. The norm of $`𝐃^{(n)}\Phi`$ is the sum over all words of length $`n`$, the norm $`L^\infty_s`$ is a genuine supremum, and the indices $`1,2`$ of the paper are `0,1` in Lean. The final heat-time $`\underline s`$ is `S` in Lean.
 
-**Finite-energy configurations.** An element $`(\overline A,\overline{\vphantom{A}\phi})`$ of $`\mathfrak E`$ is a term `X` of the structure `FEConfig`. It consists of $`\overline A \in L^4(\mathbb R^2)`$ and $`\overline{\vphantom{A}\phi}`$ together with the weak derivatives $`\nabla\overline A \in L^2`$, $`\overline{\mathbf D\phi} \in L^2`$ and $`\nabla\overline{\boxed{\scriptstyle\mathrm{G}}} \in L^2`$, and satisfies $`1 - |\overline{\vphantom{A}\phi}|^2 \in L^2`$ and $`\overline{\boxed{\scriptstyle\mathrm{G}}} \in L^\infty`$. As in the paper, $`\boxed{\scriptstyle\mathrm{G}} = \frac12(1-|\phi|^2) - F_{12}`$. The abelian Higgs energy with coupling constant $`\lambda`$ is
+**Finite-energy configurations.** An element $`(\overline A,\overline{\phi})`$ of $`𝔈`$ is a term `X` of the structure `FEConfig`. It consists of $`\overline A \in L^4(ℝ^2)`$ and $`\overline{\phi}`$ together with the weak derivatives $`\nabla\overline A \in L^2`$, $`\overline{𝐃\phi} \in L^2`$ and $`\nabla\overline{\mathrm{G}} \in L^2`$, and satisfies $`1 - |\overline{\phi}|^2 \in L^2`$ and $`\overline{\mathrm{G}} \in L^\infty`$. As in the paper, $`\mathrm{G} = \frac12(1-|\phi|^2) - F_{12}`$. The abelian Higgs energy with coupling constant $`\lambda`$ is
 
 ```math
-\mathcal E_{\mathrm{AH}}[A,\phi] = \tfrac12\int_{\mathbb R^2}|\mathbf D\phi|^2 + |F_{12}|^2 + \tfrac\lambda4\,(1-|\phi|^2)^2\,dx\,, \qquad \texttt{FEConfig.higgsEnergy}\,.
+ℰ_{\mathrm{AH}}[A,\phi] = \tfrac12\int_{ℝ^2}|𝐃\phi|^2 + |F_{12}|^2 + \tfrac\lambda4\,(1-|\phi|^2)^2\,dx\,, \qquad \text{𝙵𝙴𝙲𝚘𝚗𝚏𝚒𝚐.𝚑𝚒𝚐𝚐𝚜𝙴𝚗𝚎𝚛𝚐𝚢}\,.
 ```
 
-We assume $`\lambda \gt 0`$ throughout. The neighbourhood $`\mathfrak E(\underline s)`$ is defined by the condition
+We assume $`\lambda \gt 0`$ throughout. The neighbourhood $`𝔈(\underline s)`$ is defined by the condition
 
 ```math
-1 + \mathcal E_{\mathrm{AH}}[A,\phi] + \bigl\| \nabla\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^2_x}^2 \lt \varepsilon\,\underline s^{-1}\,, \qquad \texttt{MemE ε lam S X}\,.
+1 + ℰ_{\mathrm{AH}}[A,\phi] + \bigl\| \nabla\mathrm{G} \bigr\|_{L^2_x}^2 \lt \varepsilon\,\underline s^{-1}\,, \qquad \text{𝙼𝚎𝚖𝙴 ε 𝚕𝚊𝚖 𝚂 𝚇}\,.
 ```
 
-The formal statements hold with $`\varepsilon = \frac12`$, for every number of derivatives. The neighbourhoods $`\mathfrak E(\underline s)`$ cover $`\mathfrak E`$ (`FEConfig.exists_memE`, in [`Energy.lean`](Energy.lean)).
+The formal statements hold with $`\varepsilon = \frac12`$, for every number of derivatives. The neighbourhoods $`𝔈(\underline s)`$ cover $`𝔈`$ (`FEConfig.exists_memE`, in [`Energy.lean`](Energy.lean)).
 
-**Solutions of the covariant heat equation.** In caloric gauge the curl-free part of $`A`$ does not depend on $`s`$. It is therefore not smoothed, and a solution with general data in $`\mathfrak E`$ is not smooth for $`s \gt 0`$. It becomes smooth after a gauge transformation that does not depend on $`s`$. For this reason there are two notions of a solution.
+**Solutions of the covariant heat equation.** In caloric gauge the curl-free part of $`A`$ does not depend on $`s`$. It is therefore not smoothed, and a solution with general data in $`𝔈`$ is not smooth for $`s \gt 0`$. It becomes smooth after a gauge transformation that does not depend on $`s`$. For this reason there are two notions of a solution.
 
-- (a) <a id="def-flow"></a> A *smooth caloric flow* on $`(0,\underline s)`$ with data $`(\overline A,\overline{\vphantom{A}\phi}) \in \mathfrak E`$, `IsCaloricFlow`, is a smooth solution $`(A,\phi)`$ of
-
-  ```math
-  (\mathbf D_s - \mathbf D^\ell\mathbf D_\ell)\phi = 0\,, \qquad F_{sj} = \partial^\ell F_{\ell j}\,, \qquad A_s = 0
-  ```
-
-  on the open slab $`(0,\underline s)\times\mathbb R^2`$ such that $`F_{12} \in L^2_{s,x}`$ and $`\mathbf D\phi \in L^\infty_sL^2_x`$, and such that $`A(s) \to \overline A`$ in $`L^1_{\mathrm{loc}}(\mathbb R^2)`$ and $`\phi(s) \to \overline{\vphantom{A}\phi}`$, $`F_{12}(s) \to \overline F_{12}`$, $`\mathbf D\phi(s) \to \overline{\mathbf D\phi}`$ in $`L^2_{\mathrm{loc}}(\mathbb R^2)`$ as $`s \to 0^+`$.
-
-- (b) <a id="def-ext"></a> An $`\mathfrak E`$-*caloric extension* to $`[0,\underline s]`$ of a configuration in $`\mathfrak E`$, `CaloricExt`, is<a id="eq-general-ext"></a>
-
-  ```math
-  A(s) = B(s) + \nabla\chi\,, \qquad \phi(s) = e^{i\chi}\psi(s)\,, \tag{2.1}
-  ```
-
-  where $`\chi`$ is a function on $`\mathbb R^2`$ with $`\nabla\chi \in L^4 \cap \dot H^1`$ (`Gauge`), and $`(B,\psi)`$ is a smooth caloric flow with data in $`\mathfrak E(\underline s)`$ on an interval $`(0,T)`$ with $`T \gt \underline s`$ (`IsSmoothExt`). The covariant derivatives of $`\phi`$ are $`\mathbf D_J\phi = e^{i\chi}\mathbf D_J\psi`$ (`CaloricExt.jet`).
-
-We call $`(B,\psi)`$ a *smooth representative* of $`(A,\phi)`$. By [Lemma 3.6](#st-3-6) below, every configuration in $`\mathfrak E(\underline s)`$ has exactly one $`\mathfrak E`$-caloric extension. The norms of $`\mathbf D^{(n)}\phi`$, $`F_{12}`$ and $`\boxed{\scriptstyle\mathrm{G}}`$ are the same for $`(A,\phi)`$ and for $`(B,\psi)`$. Results about these norms are stated in Lean for smooth caloric flows, and they apply to every $`\mathfrak E`$-caloric extension through its smooth representative. Differences of two extensions are not gauge-invariant, and the results about them are stated in Lean for [(2.1)](#eq-general-ext). The exceptions are the results that involve $`\mathrm{dist}_{\mathscr{E}^0}`$, see [Definition 3.12](#st-3-12), and the estimate (3.31), which are stated for smooth representatives only.
-
-**Notation for differences.** For two extensions, $`\delta\mathbf D_J\phi = \mathbf D_J\phi - \mathbf D'_J\phi'`$. The norm $`\|s^\alpha\delta(s^{\frac12}\mathbf D)^{(n)}\phi\|_{L^p_x}`$ is `CaloricExt.parDiff`, and `parNormDiff` for smooth representatives. A bar denotes the value at $`s = 0`$ and an underline the value at $`s = \underline s`$. The norm of $`L^2+L^\infty`$ is `normL2Linf`, and
+(a) <a id="def-flow"></a> A *smooth caloric flow* on $`(0,\underline s)`$ with data $`(\overline A,\overline{\phi}) \in 𝔈`$, `IsCaloricFlow`, is a smooth solution $`(A,\phi)`$ of
 
 ```math
-\bigl\| \delta\overline A \bigr\|_{\dot H^1\cap L^4} = \bigl\| \delta\overline A \bigr\|_{L^4_x} + \bigl\| \nabla\delta\overline A \bigr\|_{L^2_x}\,, \qquad \texttt{distA}\,.
+(𝐃_s - 𝐃^\ell 𝐃_\ell)\phi = 0\,, \qquad F_{sj} = \partial^\ell F_{\ell j}\,, \qquad A_s = 0
+```
+
+on the open slab $`(0,\underline s)\times ℝ^2`$ such that $`F_{12} \in L^2_{s,x}`$ and $`𝐃\phi \in L^\infty_sL^2_x`$, and such that $`A(s) \to \overline A`$ in $`L^1_{\mathrm{loc}}(ℝ^2)`$ and $`\phi(s) \to \overline{\phi}`$, $`F_{12}(s) \to \overline F_{12}`$, $`𝐃\phi(s) \to \overline{𝐃\phi}`$ in $`L^2_{\mathrm{loc}}(ℝ^2)`$ as $`s \to 0^+`$.
+
+(b) <a id="def-ext"></a> An $`𝔈`$-*caloric extension* to $`[0,\underline s]`$ of a configuration in $`𝔈`$, `CaloricExt`, is<a id="eq-general-ext"></a>
+
+```math
+A(s) = B(s) + \nabla\chi\,, \qquad \phi(s) = e^{i\chi}\psi(s)\,, \qquad \text{(2.1)}
+```
+
+where $`\chi`$ is a function on $`ℝ^2`$ with $`\nabla\chi \in L^4 \cap \dot H^1`$ (`Gauge`), and $`(B,\psi)`$ is a smooth caloric flow with data in $`𝔈(\underline s)`$ on an interval $`(0,T)`$ with $`T \gt \underline s`$ (`IsSmoothExt`). The covariant derivatives of $`\phi`$ are $`𝐃_J\phi = e^{i\chi}𝐃_J\psi`$ (`CaloricExt.jet`).
+
+We call $`(B,\psi)`$ a *smooth representative* of $`(A,\phi)`$. By [Lemma 3.6](#st-3-6) below, every configuration in $`𝔈(\underline s)`$ has exactly one $`𝔈`$-caloric extension. The norms of $`𝐃^{(n)}\phi`$, $`F_{12}`$ and $`\mathrm{G}`$ are the same for $`(A,\phi)`$ and for $`(B,\psi)`$. Results about these norms are stated in Lean for smooth caloric flows, and they apply to every $`𝔈`$-caloric extension through its smooth representative. Differences of two extensions are not gauge-invariant, and the results about them are stated in Lean for [(2.1)](#eq-general-ext). The exceptions are the results that involve $`\mathrm{dist}_{𝓔^0}`$, see [Definition 3.12](#st-3-12), and the estimate (3.31), which are stated for smooth representatives only.
+
+**Notation for differences.** For two extensions, $`\delta 𝐃_J\phi = 𝐃_J\phi - 𝐃'_J\phi'`$. The norm $`\|s^\alpha\delta(s^{\frac12}𝐃)^{(n)}\phi\|_{L^p_x}`$ is `CaloricExt.parDiff`, and `parNormDiff` for smooth representatives. A bar denotes the value at $`s = 0`$ and an underline the value at $`s = \underline s`$. The norm of $`L^2+L^\infty`$ is `normL2Linf`, and
+
+```math
+\bigl\| \delta\overline A \bigr\|_{\dot H^1\cap L^4} = \bigl\| \delta\overline A \bigr\|_{L^4_x} + \bigl\| \nabla\delta\overline A \bigr\|_{L^2_x}\,, \qquad \text{𝚍𝚒𝚜𝚝𝙰}\,.
 ```
 
 **Constants.** The symbol $`\lesssim_{a,b}`$ means that there is a constant $`C`$ depending only on $`a,b`$; in Lean it is quantified before all other objects.
@@ -97,14 +99,14 @@ We call $`(B,\psi)`$ a *smooth representative* of $`(A,\phi)`$. By [Lemma 3.6](#
 
 ## 3. Covariant energy and smoothing estimates
 
-> <a id="st-3-1"></a>**Lemma 3.1 (Covariant equations of motion).** Let $`(A,\phi)`$ be a smooth solution of $`(\mathbf D_s - \mathbf D^\ell\mathbf D_\ell)\phi = 0`$ and $`F_{sj} = \partial^\ell F_{\ell j}`$ on $`(0,\underline s)\times\mathbb R^2`$. Then
+> <a id="st-3-1"></a>**Lemma 3.1 (Covariant equations of motion).** Let $`(A,\phi)`$ be a smooth solution of $`(𝐃_s - 𝐃^\ell 𝐃_\ell)\phi = 0`$ and $`F_{sj} = \partial^\ell F_{\ell j}`$ on $`(0,\underline s)\times ℝ^2`$. Then
 >
 > ```math
 > \begin{align*}
-> (\mathbf D_s - \mathbf D^\ell\mathbf D_\ell)\,\mathbf D_j\phi &= -2i\,F_{j\ell}\,\mathbf D^\ell\phi\,, \tag{3.1}\\
-> (\mathbf D_s - \mathbf D^\ell\mathbf D_\ell)\,\mathbf D_i\mathbf D_j\phi &= -2i\,\bigl(F_{i\ell}\,\mathbf D^\ell\mathbf D_j\phi + F_{j\ell}\,\mathbf D_i\mathbf D^\ell\phi + \partial_iF_{j\ell}\,\mathbf D^\ell\phi\bigr)\,, \tag{3.2}\\
-> (\partial_s - \Delta)\,\tfrac12(1-|\phi|^2) &= |\mathbf D\phi|^2\,, \tag{3.3}\\
-> (\partial_s - \Delta)\boxed{\scriptstyle\mathrm{G}} &= |\mathbf D\phi|^2\,. \tag{3.4}
+> (𝐃_s - 𝐃^\ell 𝐃_\ell)\,𝐃_j\phi &= -2i\,F_{j\ell}\,𝐃^\ell\phi\,, &&\text{(3.1)}
+> \\ (𝐃_s - 𝐃^\ell 𝐃_\ell)\,𝐃_i𝐃_j\phi &= -2i\,\bigl(F_{i\ell}\,𝐃^\ell 𝐃_j\phi + F_{j\ell}\,𝐃_i𝐃^\ell\phi + \partial_iF_{j\ell}\,𝐃^\ell\phi\bigr)\,, &&\text{(3.2)}
+> \\ (\partial_s - \Delta)\,\tfrac12(1-|\phi|^2) &= |𝐃\phi|^2\,, &&\text{(3.3)}
+> \\ (\partial_s - \Delta)\mathrm{G} &= |𝐃\phi|^2\,. &&\text{(3.4)}
 > \end{align*}
 > ```
 
@@ -115,20 +117,20 @@ We call $`(B,\psi)`$ a *smooth representative* of $`(A,\phi)`$. By [Lemma 3.6](#
 - (3.3) `heat_chargeField`, which does not use the equation for $`A`$,
 - (3.4) `heat_gaussField`.
 
-No gauge condition is used. In caloric gauge, the resulting equations for $`\partial_s\phi`$, $`\partial_s\mathbf D_j\phi`$ and $`\partial_sA_j`$ are in [`Evolution.lean`](Evolution.lean). ∎
+No gauge condition is used. In caloric gauge, the resulting equations for $`\partial_s\phi`$, $`\partial_s𝐃_j\phi`$ and $`\partial_sA_j`$ are in [`Evolution.lean`](Evolution.lean). ∎
 
-> <a id="st-3-2"></a>**Proposition 3.2.** Let $`(A,\phi)`$ be a smooth caloric flow on $`(0,\underline s)`$ with $`\|\overline F_{12}\|_{L^2_x} \le \underline s^{-\frac12}`$; this holds if $`(\overline A,\overline{\vphantom{A}\phi}) \in \mathfrak E(\underline s)`$. Let $`n \in \mathbb N_0`$ and $`2 \le p \le \infty`$. Then
+> <a id="st-3-2"></a>**Proposition 3.2.** Let $`(A,\phi)`$ be a smooth caloric flow on $`(0,\underline s)`$ with $`\|\overline F_{12}\|_{L^2_x} \le \underline s^{-\frac12}`$; this holds if $`(\overline A,\overline{\phi}) \in 𝔈(\underline s)`$. Let $`n \in ℕ_0`$ and $`2 \le p \le \infty`$. Then
 >
 > ```math
 > \begin{align*}
-> \bigl\| s^{\frac12-\frac1p}(s^{\frac12}\mathbf D)^{(n)}\mathbf D\phi \bigr\|_{L^\infty_sL^p_x} + \bigl\| s^{\frac12-\frac1p}(s^{\frac12}\mathbf D)^{(n+1)}\mathbf D\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^p_x} &\lesssim_n \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\,, \tag{3.5}\\
-> \bigl\| s^{\frac12-\frac1p}\mathbf D\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^p_x} &\lesssim_p \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\,, \qquad p \ne 2\,, \tag{3.6}\\
-> \bigl\| s^{\frac12-\frac1p}(s^{\frac12}\nabla)^{(n)}\nabla\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^\infty_sL^p_x} + \bigl\| s^{\frac12-\frac1p}(s^{\frac12}\nabla)^{(n+1)}\nabla\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^{2}_{\frac{ds}{s}} L^p_x} &\lesssim_n \bigl\| \nabla\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x} + \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}^2\,, \tag{3.7}\\
-> \bigl\| \boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^\infty_{s,x}} &\le \bigl\| \overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^\infty_x} + C\,\bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}^2\,. \tag{3.8}
+> \bigl\| s^{\frac12-\frac1p}(s^{\frac12}𝐃)^{(n)}𝐃\phi \bigr\|_{L^\infty_sL^p_x} + \bigl\| s^{\frac12-\frac1p}(s^{\frac12}𝐃)^{(n+1)}𝐃\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^p_x} &\lesssim_n \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\,, &&\text{(3.5)}
+> \\ \bigl\| s^{\frac12-\frac1p}𝐃\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^p_x} &\lesssim_p \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\,, \qquad p \ne 2\,, &&\text{(3.6)}
+> \\ \bigl\| s^{\frac12-\frac1p}(s^{\frac12}\nabla)^{(n)}\nabla\mathrm{G} \bigr\|_{L^\infty_sL^p_x} + \bigl\| s^{\frac12-\frac1p}(s^{\frac12}\nabla)^{(n+1)}\nabla\mathrm{G} \bigr\|_{L^{2}_{\frac{ds}{s}} L^p_x} &\lesssim_n \bigl\| \nabla\overline{\mathrm{G}} \bigr\|_{L^2_x} + \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}^2\,, &&\text{(3.7)}
+> \\ \bigl\| \mathrm{G} \bigr\|_{L^\infty_{s,x}} &\le \bigl\| \overline{\mathrm{G}} \bigr\|_{L^\infty_x} + C\,\bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}^2\,. &&\text{(3.8)}
 > \end{align*}
 > ```
 >
-> Moreover, $`\boxed{\scriptstyle\mathrm{G}}(s) = e^{s\Delta}\overline{\boxed{\scriptstyle\mathrm{G}}} + \int_0^se^{(s-s')\Delta}|\mathbf D\phi(s')|^2\,ds'`$.
+> Moreover, $`\mathrm{G}(s) = e^{s\Delta}\overline{\mathrm{G}} + \int_0^se^{(s-s')\Delta}|𝐃\phi(s')|^2\,ds'`$.
 
 *Lean proof.* [`GradientSmoothing.lean`](GradientSmoothing.lean) and [`GaussTension.lean`](GaussTension.lean).
 
@@ -137,16 +139,16 @@ No gauge condition is used. In caloric gauge, the resulting equations for $`\par
 - (3.7) `gauss_smoothing`, in [`GaussTension.lean`](GaussTension.lean),
 - (3.8) `gauss_Linfty`, in [`GaussTension/Duhamel.lean`](GaussTension/Duhamel.lean).
 
-The last formula is `gaussField_eq_duhamel`, in [`GaussTension/Duhamel.lean`](GaussTension/Duhamel.lean). The bound for $`\overline F_{12}`$ on $`\mathfrak E(\underline s)`$ is part of `MemE.bounds`, in [`Energy.lean`](Energy.lean). The constants in (3.5) and (3.7) do not depend on $`p`$. ∎
+The last formula is `gaussField_eq_duhamel`, in [`GaussTension/Duhamel.lean`](GaussTension/Duhamel.lean). The bound for $`\overline F_{12}`$ on $`𝔈(\underline s)`$ is part of `MemE.bounds`, in [`Energy.lean`](Energy.lean). The constants in (3.5) and (3.7) do not depend on $`p`$. ∎
 
-> <a id="st-3-3"></a>**Corollary 3.3.** Let $`(A,\phi)`$ be a smooth caloric flow on $`(0,\underline s)`$ with $`(\overline A,\overline{\vphantom{A}\phi}) \in \mathfrak E(\underline s)`$. Then
+> <a id="st-3-3"></a>**Corollary 3.3.** Let $`(A,\phi)`$ be a smooth caloric flow on $`(0,\underline s)`$ with $`(\overline A,\overline{\phi}) \in 𝔈(\underline s)`$. Then
 >
 > ```math
 > \begin{align*}
-> \bigl\| 1-|\phi|^2 \bigr\|_{L^\infty_sL^2_x} &\lesssim \bigl\| 1-|\overline{\vphantom{A}\phi}|^2 \bigr\|_{L^2_x} + \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\,, \tag{3.9}\\
-> \bigl\| \phi(s_1) \bigr\|_{L^\infty_x} &\le \bigl\| \phi(s_2) \bigr\|_{L^\infty_x} + C\log^{\frac12}\Bigl(\frac{s_2}{s_1}\Bigr)\bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\,, \qquad 0 \lt s_1 \le s_2 \lt \underline s\,, \tag{3.10}\\
-> \bigl\| \phi(s) \bigr\|_{L^\infty_x} &\lesssim_\lambda \underline s^{-\frac12}\Bigl(1+\log^{\frac12}\Bigl(\frac{\underline s}s\Bigr)\Bigr)\,, \qquad 0 \lt s \lt \underline s\,, \tag{3.11}\\
-> \bigl\| s^\gamma\phi \bigr\|_{L^\infty_{s,x}} &\lesssim_{\lambda,\gamma} \underline s^{\gamma-\frac12}\,, \qquad \gamma \gt 0\,. \tag{3.12}
+> \bigl\| 1-|\phi|^2 \bigr\|_{L^\infty_sL^2_x} &\lesssim \bigl\| 1-|\overline{\phi}|^2 \bigr\|_{L^2_x} + \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\,, &&\text{(3.9)}
+> \\ \bigl\| \phi(s_1) \bigr\|_{L^\infty_x} &\le \bigl\| \phi(s_2) \bigr\|_{L^\infty_x} + C\log^{\frac12}\Bigl(\frac{s_2}{s_1}\Bigr)\bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\,, \qquad 0 \lt s_1 \le s_2 \lt \underline s\,, &&\text{(3.10)}
+> \\ \bigl\| \phi(s) \bigr\|_{L^\infty_x} &\lesssim_\lambda \underline s^{-\frac12}\Bigl(1+\log^{\frac12}\Bigl(\frac{\underline s}s\Bigr)\Bigr)\,, \qquad 0 \lt s \lt \underline s\,, &&\text{(3.11)}
+> \\ \bigl\| s^\gamma\phi \bigr\|_{L^\infty_{s,x}} &\lesssim_{\lambda,\gamma} \underline s^{\gamma-\frac12}\,, \qquad \gamma \gt 0\,. &&\text{(3.12)}
 > \end{align*}
 > ```
 
@@ -159,22 +161,22 @@ The last formula is `gaussField_eq_duhamel`, in [`GaussTension/Duhamel.lean`](Ga
 
 The last three are in [`ScalarBounds.lean`](ScalarBounds.lean). For the dependence on $`\lambda`$ see Section [9](#sec-changes), item [2](#it-lambda). ∎
 
-> <a id="st-3-4"></a>**Proposition 3.4 (Higher-order energy estimates).** Let $`(A,\phi)`$ be a smooth caloric flow on $`(0,\underline s)`$ with $`(\overline A,\overline{\vphantom{A}\phi}) \in \mathfrak E(\underline s)`$, and let $`n \ge 1`$. Suppose that as $`s \to 0^+`$
+> <a id="st-3-4"></a>**Proposition 3.4 (Higher-order energy estimates).** Let $`(A,\phi)`$ be a smooth caloric flow on $`(0,\underline s)`$ with $`(\overline A,\overline{\phi}) \in 𝔈(\underline s)`$, and let $`n \ge 1`$. Suppose that as $`s \to 0^+`$
 >
 > ```math
-> \mathbf D^{(n)}\mathbf D\phi(s) \to \overline{\mathbf D}{}^{(n)}\overline{\mathbf D\phi}\,, \qquad \nabla^{(n)}F_{12}(s) \to \nabla^{(n)}\overline F_{12} \qquad \text{in } L^2_{\mathrm{loc}}(\mathbb R^2)\,,
+> 𝐃^{(n)}𝐃\phi(s) \to \overline{𝐃}{}^{(n)}\overline{𝐃\phi}\,, \qquad \nabla^{(n)}F_{12}(s) \to \nabla^{(n)}\overline F_{12} \qquad \text{in } L^2_{\mathrm{loc}}(ℝ^2)\,,
 > ```
 >
-> and that $`\mathbf D^{(n)}\mathbf D\phi \in L^\infty_sL^2_x`$ and $`\nabla^{(n)}F_{12} \in L^2_{s,x}`$. Then
+> and that $`𝐃^{(n)}𝐃\phi \in L^\infty_sL^2_x`$ and $`\nabla^{(n)}F_{12} \in L^2_{s,x}`$. Then
 >
 > ```math
-> \bigl\| \mathbf D^{(n)}\mathbf D\phi \bigr\|_{L^\infty_sL^2_x} + \bigl\| (s^{\frac12}\mathbf D)\mathbf D^{(n)}\mathbf D\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} \lesssim_n \bigl\| \overline{\mathbf D}{}^{(n)}\overline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| \nabla^{(n)}\overline F_{12} \bigr\|_{L^2_x}\,. \tag{3.13}
+> \bigl\| 𝐃^{(n)}𝐃\phi \bigr\|_{L^\infty_sL^2_x} + \bigl\| (s^{\frac12}𝐃)𝐃^{(n)}𝐃\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} \lesssim_n \bigl\| \overline{𝐃}{}^{(n)}\overline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| \nabla^{(n)}\overline F_{12} \bigr\|_{L^2_x}\,. \qquad \text{(3.13)}
 > ```
 >
-> If in addition $`\nabla^{(n)}\nabla\boxed{\scriptstyle\mathrm{G}}(s) \to \nabla^{(n)}\nabla\overline{\boxed{\scriptstyle\mathrm{G}}}`$ in $`L^2_{\mathrm{loc}}(\mathbb R^2)`$ and $`\nabla^{(n)}\nabla\boxed{\scriptstyle\mathrm{G}} \in L^2_{s,x}`$, then
+> If in addition $`\nabla^{(n)}\nabla\mathrm{G}(s) \to \nabla^{(n)}\nabla\overline{\mathrm{G}}`$ in $`L^2_{\mathrm{loc}}(ℝ^2)`$ and $`\nabla^{(n)}\nabla\mathrm{G} \in L^2_{s,x}`$, then
 >
 > ```math
-> \bigl\| \nabla^{(n)}\nabla\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^\infty_sL^2_x} \lesssim_n \bigl\| \nabla^{(n)}\nabla\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x} + \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\Bigl(\bigl\| \overline{\mathbf D}{}^{(n)}\overline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| \nabla^{(n)}\overline F_{12} \bigr\|_{L^2_x}\Bigr)\,. \tag{3.14}
+> \bigl\| \nabla^{(n)}\nabla\mathrm{G} \bigr\|_{L^\infty_sL^2_x} \lesssim_n \bigl\| \nabla^{(n)}\nabla\overline{\mathrm{G}} \bigr\|_{L^2_x} + \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\Bigl(\bigl\| \overline{𝐃}{}^{(n)}\overline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| \nabla^{(n)}\overline F_{12} \bigr\|_{L^2_x}\Bigr)\,. \qquad \text{(3.14)}
 > ```
 
 *Lean proof.* [`HigherEnergy.lean`](HigherEnergy.lean).
@@ -191,15 +193,15 @@ The additional hypotheses are the meaning of “sufficiently regular”, see Sec
 The metric on finite-energy configurations is
 
 ```math
-\mathrm{dist}_{\mathfrak E} = \bigl\| \delta\mathbf D\phi \bigr\|_{L^2} + \bigl\| \delta\boxed{\scriptstyle\mathrm{G}} \bigr\|_{H^1} + \bigl\| \delta A \bigr\|_{L^4\cap\dot H^1} + \bigl\| \delta\phi \bigr\|_{L^2+L^\infty}\,, \qquad \texttt{distE}\,.
+\mathrm{dist}_{𝔈} = \bigl\| \delta 𝐃\phi \bigr\|_{L^2} + \bigl\| \delta\mathrm{G} \bigr\|_{H^1} + \bigl\| \delta A \bigr\|_{L^4\cap\dot H^1} + \bigl\| \delta\phi \bigr\|_{L^2+L^\infty}\,, \qquad \text{𝚍𝚒𝚜𝚝𝙴}\,.
 ```
 
-> <a id="st-3-5"></a>**Definition 3.5.** The metric on $`\mathfrak E`$-caloric extensions is
+> <a id="st-3-5"></a>**Definition 3.5.** The metric on $`𝔈`$-caloric extensions is
 >
 > ```math
 > \begin{align*}
-> \mathrm{dist}_{\mathscr{E}^1([0,\underline s])} ={}& \bigl\| s^{-\frac12}\delta(s^{\frac12}\mathbf D)^{(\le N)}(s\mathbf D^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} + \bigl\| \delta\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{H^1_x}\\
-> &+ \bigl\| \delta\underline{\mathbf D}{}^{(\le M)}\underline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| \delta\overline A \bigr\|_{\dot H^1\cap L^4} + \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x}\,, \qquad N = 2026\,,\ M = 100\,.
+> \mathrm{dist}_{𝓔^1([0,\underline s])} ={}& \bigl\| s^{-\frac12}\delta(s^{\frac12}𝐃)^{(\le N)}(s𝐃^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} + \bigl\| \delta\overline{\mathrm{G}} \bigr\|_{H^1_x}
+> \\ &+ \bigl\| \delta\underline{𝐃}{}^{(\le M)}\underline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| \delta\overline A \bigr\|_{\dot H^1\cap L^4} + \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x}\,, \qquad N = 2026\,,\ M = 100\,.
 > \end{align*}
 > ```
 
@@ -207,34 +209,34 @@ The metric on finite-energy configurations is
 
 > <a id="st-3-6"></a>**Lemma 3.6 (Well-posedness of the covariant heat equation).**
 >
-> - (a) (Existence). For every $`(\overline A,\overline{\vphantom{A}\phi}) \in \mathfrak E`$ there are $`\chi`$ with $`\nabla\chi \in L^4\cap\dot H^1`$ and $`(B,\psi)`$, which is a smooth caloric flow on $`(0,\underline s)`$ for every $`\underline s \gt 0`$, such that $`A(s) = B(s) + \nabla\chi`$, $`\phi(s) = e^{i\chi}\psi(s)`$ has data $`(\overline A,\overline{\vphantom{A}\phi})`$. The data of $`(B,\psi)`$ satisfy the Coulomb gauge, and $`B(s) = e^{s\Delta}\overline B`$. If $`(\overline A,\overline{\vphantom{A}\phi})`$ satisfies the Coulomb gauge, one can take $`\chi = 0`$.
+> (a) (Existence). For every $`(\overline A,\overline{\phi}) \in 𝔈`$ there are $`\chi`$ with $`\nabla\chi \in L^4\cap\dot H^1`$ and $`(B,\psi)`$, which is a smooth caloric flow on $`(0,\underline s)`$ for every $`\underline s \gt 0`$, such that $`A(s) = B(s) + \nabla\chi`$, $`\phi(s) = e^{i\chi}\psi(s)`$ has data $`(\overline A,\overline{\phi})`$. The data of $`(B,\psi)`$ satisfy the Coulomb gauge, and $`B(s) = e^{s\Delta}\overline B`$. If $`(\overline A,\overline{\phi})`$ satisfies the Coulomb gauge, one can take $`\chi = 0`$.
 >
-> - (b) (Uniqueness). Two solutions of the form [(2.1)](#eq-general-ext) with the same data agree: for every $`s \gt 0`$ in the common interval, $`A(s) = A'(s)`$ and $`\mathbf D_J\phi(s) = \mathbf D'_J\phi'(s)`$ almost everywhere, for all words $`J`$. Two smooth caloric flows with the same data agree everywhere.
+> (b) (Uniqueness). Two solutions of the form [(2.1)](#eq-general-ext) with the same data agree: for every $`s \gt 0`$ in the common interval, $`A(s) = A'(s)`$ and $`𝐃_J\phi(s) = 𝐃'_J\phi'(s)`$ almost everywhere, for all words $`J`$. Two smooth caloric flows with the same data agree everywhere.
 >
-> - (c) (Equations). An $`\mathfrak E`$-caloric extension satisfies, in the sense of distributions on $`(0,\underline s)\times\mathbb R^2`$,
+> (c) (Equations). An $`𝔈`$-caloric extension satisfies, in the sense of distributions on $`(0,\underline s)\times ℝ^2`$,
 >
->   ```math
->   \partial_s\phi = \mathbf D^\ell\mathbf D_\ell\phi\,, \qquad \partial_sA_j = \partial^\ell F_{\ell j}\,.
->   ```
+> ```math
+> \partial_s\phi = 𝐃^\ell 𝐃_\ell\phi\,, \qquad \partial_sA_j = \partial^\ell F_{\ell j}\,.
+> ```
 
 *Lean proof.* Five files, named below.
 
 - (a) `exists_global_extension`, in [`Extension/Existence.lean`](Extension/Existence.lean); for data in Coulomb gauge, `exists_isCaloricFlow`, in [`Existence.lean`](Existence.lean),
 - (b) `IsGaugeTransform.flow_unique` and `CaloricExt.unique`, in [`Extension.lean`](Extension.lean); for smooth caloric flows, `IsCaloricFlow.unique`, in [`Uniqueness.lean`](Uniqueness.lean),
-- (c) `CaloricExt.weak_equations`, in [`Extension/Equations.lean`](Extension/Equations.lean). It also says that $`\mathbf D_J\phi(s)`$ and $`F_{12}(s)`$ are the weak covariant derivatives and the weak curl.
+- (c) `CaloricExt.weak_equations`, in [`Extension/Equations.lean`](Extension/Equations.lean). It also says that $`𝐃_J\phi(s)`$ and $`F_{12}(s)`$ are the weak covariant derivatives and the weak curl.
 
 For the class in which solutions are unique and for the proof of existence see Section [9](#sec-changes), items [3](#it-solution) and [7](#it-lwp). ∎
 
-> <a id="st-3-7"></a>**Proposition 3.7 (Equivalence of topologies).** The map $`\mathscr{E}^1([0,\underline s]) \to \mathfrak E(\underline s)`$, $`(A,\phi) \mapsto (\overline A,\overline{\vphantom{A}\phi})`$, is a bijection. Let $`K \lt \infty`$. If $`\|\overline A_k\|_{L^4_x}, \|\overline A{}'_k\|_{L^4_x} \le K`$ for $`k = 1,2`$, then
+> <a id="st-3-7"></a>**Proposition 3.7 (Equivalence of topologies).** The map $`𝓔^1([0,\underline s]) \to 𝔈(\underline s)`$, $`(A,\phi) \mapsto (\overline A,\overline{\phi})`$, is a bijection. Let $`K \lt \infty`$. If $`\|\overline A_k\|_{L^4_x}, \|\overline A{}'_k\|_{L^4_x} \le K`$ for $`k = 1,2`$, then
 >
 > ```math
-> \mathrm{dist}_{\mathscr{E}^1([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr) \lesssim_{\lambda,\underline s,K,N,M} \mathrm{dist}_{\mathfrak E}\bigl((\overline A,\overline{\vphantom{A}\phi}),(\overline A{}',\overline{\vphantom{A}\phi}{}')\bigr)\,.
+> \mathrm{dist}_{𝓔^1([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr) \lesssim_{\lambda,\underline s,K,N,M} \mathrm{dist}_{𝔈}\bigl((\overline A,\overline{\phi}),(\overline A{}',\overline{\phi}{}')\bigr)\,.
 > ```
 >
 > If $`N \ge 2`$, then without a condition on $`\overline A, \overline A{}'`$
 >
 > ```math
-> \mathrm{dist}_{\mathfrak E}\bigl((\overline A,\overline{\vphantom{A}\phi}),(\overline A{}',\overline{\vphantom{A}\phi}{}')\bigr) \lesssim_{\lambda,\underline s,N,M} \mathrm{dist}_{\mathscr{E}^1([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr)\,.
+> \mathrm{dist}_{𝔈}\bigl((\overline A,\overline{\phi}),(\overline A{}',\overline{\phi}{}')\bigr) \lesssim_{\lambda,\underline s,N,M} \mathrm{dist}_{𝓔^1([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr)\,.
 > ```
 
 *Lean proof.* Four files, named below.
@@ -246,12 +248,12 @@ For the class in which solutions are unique and for the proof of existence see S
 
 For smooth representatives, the estimates in (iii) and (iv) are `distE1_le_distE` and `distE_le_distE1` in the file [`MetricEquivalence.lean`](MetricEquivalence.lean). ∎
 
-> <a id="st-3-8"></a>**Proposition 3.8 (Lipschitz continuity of caloric extension map).** Let $`(A,\phi),(A',\phi')`$ be $`\mathfrak E`$-caloric extensions to $`[0,\underline s]`$ with $`\|\overline A_k\|_{L^4_x}, \|\overline A{}'_k\|_{L^4_x} \le K`$ for $`k = 1,2`$, and let $`n \in \mathbb N_0`$. Then
+> <a id="st-3-8"></a>**Proposition 3.8 (Lipschitz continuity of caloric extension map).** Let $`(A,\phi),(A',\phi')`$ be $`𝔈`$-caloric extensions to $`[0,\underline s]`$ with $`\|\overline A_k\|_{L^4_x}, \|\overline A{}'_k\|_{L^4_x} \le K`$ for $`k = 1,2`$, and let $`n \in ℕ_0`$. Then
 >
 > ```math
 > \begin{align*}
-> \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x} &\lesssim_{\lambda,\underline s,K} \bigl\| \delta\overline{\vphantom{A}\phi} \bigr\|_{(L^2+L^\infty)_x} + \bigl\| \delta\overline A \bigr\|_{(\dot H^1\cap L^4)_x}\,, \tag{3.15}\\
-> \bigl\| \delta(s^{\frac12}\mathbf D)^{(n)}\mathbf D\phi \bigr\|_{L^\infty_sL^2_x} + \bigl\| \delta(s^{\frac12}\mathbf D)^{(n+1)}\mathbf D\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} &\lesssim_{\lambda,\underline s,K,n} \bigl\| \delta\overline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| \delta\overline A \bigr\|_{(\dot H^1\cap L^4)_x}\,. \tag{3.16}
+> \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x} &\lesssim_{\lambda,\underline s,K} \bigl\| \delta\overline{\phi} \bigr\|_{(L^2+L^\infty)_x} + \bigl\| \delta\overline A \bigr\|_{(\dot H^1\cap L^4)_x}\,, &&\text{(3.15)}
+> \\ \bigl\| \delta(s^{\frac12}𝐃)^{(n)}𝐃\phi \bigr\|_{L^\infty_sL^2_x} + \bigl\| \delta(s^{\frac12}𝐃)^{(n+1)}𝐃\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} &\lesssim_{\lambda,\underline s,K,n} \bigl\| \delta\overline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| \delta\overline A \bigr\|_{(\dot H^1\cap L^4)_x}\,. &&\text{(3.16)}
 > \end{align*}
 > ```
 
@@ -262,12 +264,12 @@ For smooth representatives, the estimates in (iii) and (iv) are `distE1_le_distE
 
 The general statements follow from the ones for smooth representatives by smoothing the gauge function $`\chi`$; see Section [8](#sec-support), item [(a)](#sup-gauge). ∎
 
-> <a id="st-3-9"></a>**Proposition 3.9 (Lipschitz continuity of caloric trace map).** Let $`(A,\phi),(A',\phi')`$ be $`\mathfrak E`$-caloric extensions to $`[0,\underline s]`$. Then
+> <a id="st-3-9"></a>**Proposition 3.9 (Lipschitz continuity of caloric trace map).** Let $`(A,\phi),(A',\phi')`$ be $`𝔈`$-caloric extensions to $`[0,\underline s]`$. Then
 >
 > ```math
 > \begin{align*}
-> \bigl\| \delta\overline{\vphantom{A}\phi} \bigr\|_{L^2+L^\infty} &\lesssim \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x} + \bigl\| s^{-\frac12}\delta(s\mathbf D^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,, \tag{3.17}\\
-> \bigl\| \delta\overline{\mathbf D\phi} \bigr\|_{L^2_x} &\lesssim_{\lambda,\underline s} \bigl\| \delta\overline A \bigr\|_{(\dot H^1\cap L^4)_x} + \bigl\| \delta\underline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| s^{-\frac12}\delta(s^{\frac12}\mathbf D)^{(\le 2)}(s\mathbf D^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,. \tag{3.18}
+> \bigl\| \delta\overline{\phi} \bigr\|_{L^2+L^\infty} &\lesssim \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x} + \bigl\| s^{-\frac12}\delta(s𝐃^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,, &&\text{(3.17)}
+> \\ \bigl\| \delta\overline{𝐃\phi} \bigr\|_{L^2_x} &\lesssim_{\lambda,\underline s} \bigl\| \delta\overline A \bigr\|_{(\dot H^1\cap L^4)_x} + \bigl\| \delta\underline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| s^{-\frac12}\delta(s^{\frac12}𝐃)^{(\le 2)}(s𝐃^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,. &&\text{(3.18)}
 > \end{align*}
 > ```
 
@@ -276,14 +278,14 @@ The general statements follow from the ones for smooth representatives by smooth
 - (3.17) `CaloricExt.phi_trace`; for smooth representatives, `phi_trace`, in [`TraceMap/Basic.lean`](TraceMap/Basic.lean),
 - (3.18) `CaloricExt.covD_diff_trace`; for smooth representatives, `covD_diff_trace`, in [`TraceMap.lean`](TraceMap.lean).
 
-In `phi_trace`, the constant is $`1`$ and the last norm carries a factor $`\underline s^{\frac12}`$, which is less than $`1`$ on $`\mathfrak E(\underline s)`$. ∎
+In `phi_trace`, the constant is $`1`$ and the last norm carries a factor $`\underline s^{\frac12}`$, which is less than $`1`$ on $`𝔈(\underline s)`$. ∎
 
-> <a id="st-3-10"></a>**Lemma 3.10.** Let $`(A,\phi),(A',\phi')`$ be $`\mathfrak E`$-caloric extensions to $`[0,\underline s]`$. Then for $`0 \lt s' \le \underline s`$
+> <a id="st-3-10"></a>**Lemma 3.10.** Let $`(A,\phi),(A',\phi')`$ be $`𝔈`$-caloric extensions to $`[0,\underline s]`$. Then for $`0 \lt s' \le \underline s`$
 >
 > ```math
 > \begin{align*}
-> \bigl\| \delta\mathbf D\phi(s') \bigr\|_{L^2_x} &\lesssim \bigl\| \delta\underline{\mathbf D\phi} \bigr\|_{L^2_x} + \sup_{s'\le\sigma\lt \underline s}\Bigl\|\int_\sigma^{\underline s}\delta(\mathbf D^\ell\mathbf D_\ell\mathbf D\phi)\,ds\Bigr\|_{L^2_x} + \bigl\| \delta\overline F_{12} \bigr\|_{L^2_x}\,, \tag{3.19}\\
-> \bigl\| \delta\mathbf D\phi(s') \bigr\|_{L^2_x} &\lesssim \bigl\| \delta\underline{\mathbf D\phi} \bigr\|_{L^2_x} + \log^{\frac12}\Bigl(\frac{\underline s}{s'}\Bigr)\bigl\| s^{-\frac12}\delta(s^{\frac12}\mathbf D)(s\mathbf D^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x([s',\underline s])} + \bigl\| \delta\overline F_{12} \bigr\|_{L^2_x}\,. \tag{3.20}
+> \bigl\| \delta 𝐃\phi(s') \bigr\|_{L^2_x} &\lesssim \bigl\| \delta\underline{𝐃\phi} \bigr\|_{L^2_x} + \sup_{s'\le\sigma\lt \underline s}\Bigl\|\int_\sigma^{\underline s}\delta(𝐃^\ell 𝐃_\ell 𝐃\phi)\,ds\Bigr\|_{L^2_x} + \bigl\| \delta\overline F_{12} \bigr\|_{L^2_x}\,, &&\text{(3.19)}
+> \\ \bigl\| \delta 𝐃\phi(s') \bigr\|_{L^2_x} &\lesssim \bigl\| \delta\underline{𝐃\phi} \bigr\|_{L^2_x} + \log^{\frac12}\Bigl(\frac{\underline s}{s'}\Bigr)\bigl\| s^{-\frac12}\delta(s^{\frac12}𝐃)(s𝐃^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x([s',\underline s])} + \bigl\| \delta\overline F_{12} \bigr\|_{L^2_x}\,. &&\text{(3.20)}
 > \end{align*}
 > ```
 
@@ -294,10 +296,10 @@ In `phi_trace`, the constant is $`1`$ and the last norm carries a factor $`\unde
 
 The general statements are in [`GeneralMetric/Auxiliary.lean`](GeneralMetric/Auxiliary.lean), the ones for smooth representatives in [`TraceMap/Gradient.lean`](TraceMap/Gradient.lean). The paper also allows $`s' = 0`$. This case follows from (3.19) by letting $`s' \to 0`$, and it is used in this form in the proof of (3.18). ∎
 
-> <a id="st-3-11"></a>**Lemma 3.11 (Almost orthogonality lemma).** Let $`A`$ be a smooth solution of the Yang-Mills heat flow in caloric gauge on $`(0,\underline s)\times\mathbb R^2`$, with $`F_{12} \in L^2_{s,x}`$, $`F_{12}(s) \to \overline F_{12}`$ in $`L^2_{\mathrm{loc}}(\mathbb R^2)`$ and $`\|\overline F_{12}\|_{L^2_x} \le \underline s^{-\frac12}`$. Let $`\mathsf U,\mathsf V`$ be $`C^1`$ on $`(0,\underline s)\times\mathbb R^2`$, let $`0 \le s_1 \le s_2 \le \underline s`$ and let $`j \in \{1,2\}`$. Then
+> <a id="st-3-11"></a>**Lemma 3.11 (Almost orthogonality lemma).** Let $`A`$ be a smooth solution of the Yang-Mills heat flow in caloric gauge on $`(0,\underline s)\times ℝ^2`$, with $`F_{12} \in L^2_{s,x}`$, $`F_{12}(s) \to \overline F_{12}`$ in $`L^2_{\mathrm{loc}}(ℝ^2)`$ and $`\|\overline F_{12}\|_{L^2_x} \le \underline s^{-\frac12}`$. Let $`𝖴,𝖵`$ be $`C^1`$ on $`(0,\underline s)\times ℝ^2`$, let $`0 \le s_1 \le s_2 \le \underline s`$ and let $`j \in \{1,2\}`$. Then
 >
 > ```math
-> \int_{s_1}^{s_2}\int_{s''}^{s_2}\Bigl|\bigl\langle\mathsf U(s'),({s''}^{\frac12}\mathbf D_j)\mathsf V(s'')\bigr\rangle_{L^2_x}\Bigr|\,\frac{ds'}{s'}\frac{ds''}{s''} \lesssim \bigl\| (s^{\frac12}\mathbf D)^{(\le 1)}\mathsf U \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x([s_1,s_2])}\,\bigl\| \mathsf V \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x([s_1,s_2])}\,.
+> \int_{s_1}^{s_2}\int_{s''}^{s_2}\Bigl|\bigl\langle 𝖴(s'),({s''}^{\frac12}𝐃_j)𝖵(s'')\bigr\rangle_{L^2_x}\Bigr|\,\frac{ds'}{s'}\frac{ds''}{s''} \lesssim \bigl\| (s^{\frac12}𝐃)^{(\le 1)}𝖴 \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x([s_1,s_2])}\,\bigl\| 𝖵 \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x([s_1,s_2])}\,.
 > ```
 
 *Lean proof.* [`Orthogonality.lean`](Orthogonality.lean). This is `almost_orthogonality`. The absolute value inside the integral and the subinterval $`[s_1,s_2]`$ are used in the proofs of (3.18) and [Proposition 3.25](#st-3-25). If the pairing in $`x`$ is not absolutely convergent for some $`s',s''`$, then Lean assigns to it the value $`0`$. In all applications it is absolutely convergent. ∎
@@ -310,51 +312,51 @@ The general statements are in [`GeneralMetric/Auxiliary.lean`](GeneralMetric/Aux
 >
 > ```math
 > \begin{align*}
-> \mathrm{dist}_{\mathscr{E}^0([0,\underline s])} ={}& \bigl\| \delta(s^{\frac12}\mathbf D)^{(\le N+1)}(s^{\frac12}\mathbf D)\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} + \bigl\| \delta\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x} + \bigl\| \delta\underline{\mathbf D}{}^{(\le M)}\underline{\mathbf D\phi} \bigr\|_{L^2_x}\\
-> &+ \bigl\| \delta\underline A \bigr\|_{L^4_x} + \bigl\| \nabla\delta\underline A \bigr\|_{H^M_x} + \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x}\,, \qquad N = 2026\,,\ M = 100\,.
+> \mathrm{dist}_{𝓔^0([0,\underline s])} ={}& \bigl\| \delta(s^{\frac12}𝐃)^{(\le N+1)}(s^{\frac12}𝐃)\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} + \bigl\| \delta\overline{\mathrm{G}} \bigr\|_{L^2_x} + \bigl\| \delta\underline{𝐃}{}^{(\le M)}\underline{𝐃\phi} \bigr\|_{L^2_x}
+> \\ &+ \bigl\| \delta\underline A \bigr\|_{L^4_x} + \bigl\| \nabla\delta\underline A \bigr\|_{H^M_x} + \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x}\,, \qquad N = 2026\,,\ M = 100\,.
 > \end{align*}
 > ```
 
-*Lean proof.* [`MetricDefs.lean`](MetricDefs.lean). This is `distE0`. The paper takes the square root of the sum of the squares, which is equivalent. As the paper points out, the norm of $`\nabla\delta\underline A`$ in $`H^M_x`$ need not make sense for a general $`\mathfrak E`$-caloric extension, because the curl-free part of $`A`$ is not smoothed. All results that involve $`\mathrm{dist}_{\mathscr{E}^0}`$ are therefore stated for smooth representatives, that is, with $`\chi = 0`$ in [(2.1)](#eq-general-ext). By [Lemma 3.6](#st-3-6) this includes all data in $`\mathfrak E(\underline s)`$ that satisfy the Coulomb gauge. ∎
+*Lean proof.* [`MetricDefs.lean`](MetricDefs.lean). This is `distE0`. The paper takes the square root of the sum of the squares, which is equivalent. As the paper points out, the norm of $`\nabla\delta\underline A`$ in $`H^M_x`$ need not make sense for a general $`𝔈`$-caloric extension, because the curl-free part of $`A`$ is not smoothed. All results that involve $`\mathrm{dist}_{𝓔^0}`$ are therefore stated for smooth representatives, that is, with $`\chi = 0`$ in [(2.1)](#eq-general-ext). By [Lemma 3.6](#st-3-6) this includes all data in $`𝔈(\underline s)`$ that satisfy the Coulomb gauge. ∎
 
-> <a id="st-3-13"></a>**Lemma 3.13 (Weakness of $`\mathscr{E}^0`$-topology).** Let $`(A,\phi),(A',\phi')`$ be smooth representatives whose data satisfy the Coulomb gauge, and let $`N \ge 1`$. Then
+> <a id="st-3-13"></a>**Lemma 3.13 (Weakness of $`𝓔^0`$-topology).** Let $`(A,\phi),(A',\phi')`$ be smooth representatives whose data satisfy the Coulomb gauge, and let $`N \ge 1`$. Then
 >
 > ```math
-> \mathrm{dist}_{\mathscr{E}^0([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr) \lesssim_{\lambda,\underline s,N,M} \mathrm{dist}_{\mathscr{E}^1([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr)\,.
+> \mathrm{dist}_{𝓔^0([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr) \lesssim_{\lambda,\underline s,N,M} \mathrm{dist}_{𝓔^1([0,\underline s])}\bigl((A,\phi),(A',\phi')\bigr)\,.
 > ```
 
 *Lean proof.* [`MetricEquivalence.lean`](MetricEquivalence.lean). This is `distE0_le_distE1`. ∎
 
-> <a id="st-3-14"></a>**Lemma 3.14 (Gauss tension field difference bound).** Let $`(A,\phi),(A',\phi')`$ be $`\mathfrak E`$-caloric extensions to $`[0,\underline s]`$. Then
+> <a id="st-3-14"></a>**Lemma 3.14 (Gauss tension field difference bound).** Let $`(A,\phi),(A',\phi')`$ be $`𝔈`$-caloric extensions to $`[0,\underline s]`$. Then
 >
 > ```math
-> \bigl\| \delta\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^\infty_sL^2_x} + \bigl\| (s^{\frac12}\nabla)\delta\boxed{\scriptstyle\mathrm{G}} \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} \lesssim \bigl\| \delta\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x} + \Bigl(\bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| \overline{\mathbf D\phi}{}' \bigr\|_{L^2_x}\Bigr)\bigl\| \delta(s^{\frac12}\mathbf D)\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,. \tag{3.21}
+> \bigl\| \delta\mathrm{G} \bigr\|_{L^\infty_sL^2_x} + \bigl\| (s^{\frac12}\nabla)\delta\mathrm{G} \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} \lesssim \bigl\| \delta\overline{\mathrm{G}} \bigr\|_{L^2_x} + \Bigl(\bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| \overline{𝐃\phi}{}' \bigr\|_{L^2_x}\Bigr)\bigl\| \delta(s^{\frac12}𝐃)\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,. \qquad \text{(3.21)}
 > ```
 
 *Lean proof.* [`GeneralMetric/Auxiliary.lean`](GeneralMetric/Auxiliary.lean) and [`GaussDiff.lean`](GaussDiff.lean). This is `CaloricExt.gauss_diff`, in [`GeneralMetric/Auxiliary.lean`](GeneralMetric/Auxiliary.lean). For smooth representatives it is `gauss_diff`, in [`GaussDiff.lean`](GaussDiff.lean). ∎
 
-> <a id="st-3-15"></a>**Lemma 3.15 (Low-high interpolation lemma).** Let $`\mathtt f : (0,\underline s) \to [0,\infty]`$ be measurable, let $`\gamma \gt 0`$ and $`1 \le p \le q \le \infty`$. Then for all $`0 \lt s_* \lt \underline s`$
+> <a id="st-3-15"></a>**Lemma 3.15 (Low-high interpolation lemma).** Let $`𝚏 : (0,\underline s) \to [0,\infty]`$ be measurable, let $`\gamma \gt 0`$ and $`1 \le p \le q \le \infty`$. Then for all $`0 \lt s_* \lt \underline s`$
 >
 > ```math
-> \bigl\| \mathtt f(s) \bigr\|_{L^{p}_{\frac{ds}{s}}} \le C_\gamma\,s_*^\gamma\,\bigl\| s^{-\gamma}\mathtt f(s) \bigr\|_{L^\infty_s([0,s_*])} + \log^{\frac1p-\frac1q}\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl\| \mathtt f(s) \bigr\|_{L^{q}_{\frac{ds}{s}}([s_*,\underline s])}\,.
+> \bigl\| 𝚏(s) \bigr\|_{L^{p}_{\frac{ds}{s}}} \le C_\gamma\,s_*^\gamma\,\bigl\| s^{-\gamma}𝚏(s) \bigr\|_{L^\infty_s([0,s_*])} + \log^{\frac1p-\frac1q}\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl\| 𝚏(s) \bigr\|_{L^{q}_{\frac{ds}{s}}([s_*,\underline s])}\,.
 > ```
 
 *Lean proof.* [`LowHigh.lean`](LowHigh.lean). This is `low_high_interpolation`. The constant $`C_\gamma`$ does not depend on $`p, q`$. ∎
 
-> <a id="st-3-16"></a>**Proposition 3.16.** Let $`(A,\phi),(A',\phi')`$ be $`\mathfrak E`$-caloric extensions to $`[0,\underline s]`$. Then for $`0 \lt s \le \underline s`$
+> <a id="st-3-16"></a>**Proposition 3.16.** Let $`(A,\phi),(A',\phi')`$ be $`𝔈`$-caloric extensions to $`[0,\underline s]`$. Then for $`0 \lt s \le \underline s`$
 >
 > ```math
-> \bigl\| \delta\phi(s) \bigr\|_{(L^2+L^\infty)_x} \le \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x} + \log^{\frac12}\Bigl(\frac{\underline s}s\Bigr)\bigl\| \delta(s^{\frac12}\mathbf D)^{(2)}\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,. \tag{3.22}
+> \bigl\| \delta\phi(s) \bigr\|_{(L^2+L^\infty)_x} \le \bigl\| \delta\underline{\phi} \bigr\|_{L^\infty_x} + \log^{\frac12}\Bigl(\frac{\underline s}s\Bigr)\bigl\| \delta(s^{\frac12}𝐃)^{(2)}\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,. \qquad \text{(3.22)}
 > ```
 >
-> Let now $`(A,\phi),(A',\phi')`$ be smooth representatives, $`0 \lt s_* \lt \frac1{1000}\underline s`$ and $`n \in \mathbb N_0`$, and write $`\mathrm{dist}_{\mathscr{E}^0}`$ for $`\mathrm{dist}_{\mathscr{E}^0([0,\underline s])}((A,\phi),(A',\phi'))`$. The constants below depend on $`\lambda,\underline s,N,M`$, and in (3.23) also on $`n`$. Then
+> Let now $`(A,\phi),(A',\phi')`$ be smooth representatives, $`0 \lt s_* \lt \frac1{1000}\underline s`$ and $`n \in ℕ_0`$, and write $`\mathrm{dist}_{𝓔^0}`$ for $`\mathrm{dist}_{𝓔^0([0,\underline s])}((A,\phi),(A',\phi'))`$. The constants below depend on $`\lambda,\underline s,N,M`$, and in (3.23) also on $`n`$. Then
 >
 > ```math
 > \begin{align*}
-> \bigl\| (s^{\frac12}\nabla)^{(n)}\delta F_{12} \bigr\|_{L^\infty_sL^2_x} + \bigl\| (s^{\frac12}\nabla)^{(n+1)}\delta F_{12} \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} &\lesssim \log^{\frac12}\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl(s_*^{\frac12} + \mathrm{dist}_{\mathscr{E}^0}\bigr)\,, \tag{3.23}\\
-> \bigl\| s^{\frac18}\delta F_{12} \bigr\|_{L^\infty_sL^2_x} &\lesssim \mathrm{dist}_{\mathscr{E}^0}\,, \tag{3.24}\\
-> \bigl\| \delta A_x \bigr\|_{L^\infty_sL^4_x} &\lesssim \mathrm{dist}_{\mathscr{E}^0}\,, \tag{3.25}\\
-> \bigl\| \delta A_x \bigr\|_{L^\infty_{s,x}} &\lesssim \log\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl(s_*^{\frac12} + \mathrm{dist}_{\mathscr{E}^0}\bigr) \qquad \text{if } M \ge 1\,. \tag{3.26}
+> \bigl\| (s^{\frac12}\nabla)^{(n)}\delta F_{12} \bigr\|_{L^\infty_sL^2_x} + \bigl\| (s^{\frac12}\nabla)^{(n+1)}\delta F_{12} \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x} &\lesssim \log^{\frac12}\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl(s_*^{\frac12} + \mathrm{dist}_{𝓔^0}\bigr)\,, &&\text{(3.23)}
+> \\ \bigl\| s^{\frac18}\delta F_{12} \bigr\|_{L^\infty_sL^2_x} &\lesssim \mathrm{dist}_{𝓔^0}\,, &&\text{(3.24)}
+> \\ \bigl\| \delta A_x \bigr\|_{L^\infty_sL^4_x} &\lesssim \mathrm{dist}_{𝓔^0}\,, &&\text{(3.25)}
+> \\ \bigl\| \delta A_x \bigr\|_{L^\infty_{s,x}} &\lesssim \log\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl(s_*^{\frac12} + \mathrm{dist}_{𝓔^0}\bigr) \qquad \text{if } M \ge 1\,. &&\text{(3.26)}
 > \end{align*}
 > ```
 >
@@ -371,10 +373,10 @@ The general statements are in [`GeneralMetric/Auxiliary.lean`](GeneralMetric/Aux
 > <a id="st-3-17"></a>**Corollary 3.17.** Let $`(A,\phi),(A',\phi')`$ be smooth representatives and $`0 \lt s_* \lt \frac1{1000}\underline s`$. Then
 >
 > ```math
-> \bigl\| \delta\overline A \bigr\|_{L^4\cap\dot H^1} \lesssim_{\lambda,\underline s,N,M} \log^{\frac12}\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl(s_*^{\frac12} + \mathrm{dist}_{\mathscr{E}^0}\bigr)\,.
+> \bigl\| \delta\overline A \bigr\|_{L^4\cap\dot H^1} \lesssim_{\lambda,\underline s,N,M} \log^{\frac12}\Bigl(\frac{\underline s}{s_*}\Bigr)\bigl(s_*^{\frac12} + \mathrm{dist}_{𝓔^0}\bigr)\,.
 > ```
 >
-> Consequently, if $`(A^{[n]},\phi^{[n]})`$ are smooth representatives with $`\mathrm{dist}_{\mathscr{E}^0([0,\underline s])}((A,\phi),(A^{[n]},\phi^{[n]})) \to 0`$, then
+> Consequently, if $`(A^{[n]},\phi^{[n]})`$ are smooth representatives with $`\mathrm{dist}_{𝓔^0([0,\underline s])}((A,\phi),(A^{[n]},\phi^{[n]})) \to 0`$, then
 >
 > ```math
 > \lim_{n\to\infty}\bigl\| \overline A - \overline A{}^{[n]} \bigr\|_{L^4\cap\dot H^1} = 0\,.
@@ -386,33 +388,33 @@ The general statements are in [`GeneralMetric/Auxiliary.lean`](GeneralMetric/Aux
 
 ## 6. Frequency envelopes
 
-The energy profile of an $`\mathfrak E`$-caloric extension is
+The energy profile of an $`𝔈`$-caloric extension is
 
 ```math
-\mathtt e^1[A,\phi](s) = \bigl\| s^{-\frac12}(s\nabla^{(2)})e^{s\Delta}\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x}^2 + \bigl\| s^{-\frac12}(s\mathbf D^{(2)})\phi(s) \bigr\|_{L^2_x}^2\,, \qquad \texttt{energyProfile}\,.
+𝚎^1[A,\phi](s) = \bigl\| s^{-\frac12}(s\nabla^{(2)})e^{s\Delta}\overline{\mathrm{G}} \bigr\|_{L^2_x}^2 + \bigl\| s^{-\frac12}(s𝐃^{(2)})\phi(s) \bigr\|_{L^2_x}^2\,, \qquad \text{𝚎𝚗𝚎𝚛𝚐𝚢𝙿𝚛𝚘𝚏𝚒𝚕𝚎}\,.
 ```
 
-It is gauge-invariant. The first claim of [Proposition 3.19](#st-3-19) and Propositions [3.21](#st-3-21) and [3.23](#st-3-23) are stated in Lean for smooth representatives, and they apply to every $`\mathfrak E`$-caloric extension through its smooth representative. We write
+It is gauge-invariant. The first claim of [Proposition 3.19](#st-3-19) and Propositions [3.21](#st-3-21) and [3.23](#st-3-23) are stated in Lean for smooth representatives, and they apply to every $`𝔈`$-caloric extension through its smooth representative. We write
 
 ```math
-\mathcal E = \mathcal E_{\mathrm{AH}}[\overline A,\overline{\vphantom{A}\phi}] + \bigl\| \nabla\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x}^2\,, \qquad \texttt{FEConfig.fullEnergy}\,.
+ℰ = ℰ_{\mathrm{AH}}[\overline A,\overline{\phi}] + \bigl\| \nabla\overline{\mathrm{G}} \bigr\|_{L^2_x}^2\,, \qquad \text{𝙵𝙴𝙲𝚘𝚗𝚏𝚒𝚐.𝚏𝚞𝚕𝚕𝙴𝚗𝚎𝚛𝚐𝚢}\,.
 ```
 
-> <a id="st-3-18"></a>**Definition 3.18.** A function $`\mathtt c : (0,\underline s] \to [0,\infty)`$ is an *envelope* for $`\mathtt f : (0,\underline s] \to [0,\infty]`$ if for all $`s, s' \in (0,\underline s]`$
+> <a id="st-3-18"></a>**Definition 3.18.** A function $`𝚌 : (0,\underline s] \to [0,\infty)`$ is an *envelope* for $`𝚏 : (0,\underline s] \to [0,\infty]`$ if for all $`s, s' \in (0,\underline s]`$
 >
 > ```math
 > \begin{align*}
-> \mathtt c(s) &\le \max\Bigl\{\Bigl(\frac{s'}s\Bigr)^{\frac1{1000}}, \Bigl(\frac s{s'}\Bigr)^{\frac1{1000}}\Bigr\}\,\mathtt c(s')\,, \tag{3.27}\\
-> \mathtt f(s) &\le \mathtt c(s)\,. \tag{3.28}
+> 𝚌(s) &\le \max\Bigl\{\Bigl(\frac{s'}s\Bigr)^{\frac1{1000}}, \Bigl(\frac s{s'}\Bigr)^{\frac1{1000}}\Bigr\}\,𝚌(s')\,, &&\text{(3.27)}
+> \\ 𝚏(s) &\le 𝚌(s)\,. &&\text{(3.28)}
 > \end{align*}
 > ```
 >
-> An envelope $`\mathtt c`$ for $`\sqrt{\mathtt e^1[A,\phi]}`$ is an $`\mathfrak E`$-*frequency envelope* for $`(A,\phi)`$ with constant $`K`$ if
+> An envelope $`𝚌`$ for $`\sqrt{𝚎^1[A,\phi]}`$ is an $`𝔈`$-*frequency envelope* for $`(A,\phi)`$ with constant $`K`$ if
 >
 > ```math
 > \begin{align*}
-> \sqrt{\mathcal E_{\mathrm{AH}}[\overline A,\overline{\vphantom{A}\phi}]} &\le K\,\mathtt c(\underline s)\,, \qquad \mathtt c(\underline s) \le K\sqrt{\mathcal E}\,, \tag{3.29}\\
-> \int_0^{\underline s}|\mathtt c(s)|^2\,\frac{ds}s &\le K\,\mathcal E\,. \tag{3.30}
+> \sqrt{ℰ_{\mathrm{AH}}[\overline A,\overline{\phi}]} &\le K\,𝚌(\underline s)\,, \qquad 𝚌(\underline s) \le K\sqrt{ℰ}\,, &&\text{(3.29)}
+> \\ \int_0^{\underline s}|𝚌(s)|^2\,\frac{ds}s &\le K\,ℰ\,. &&\text{(3.30)}
 > \end{align*}
 > ```
 
@@ -421,60 +423,60 @@ It is gauge-invariant. The first claim of [Proposition 3.19](#st-3-19) and Propo
 **Bounds that the paper states without a number.** Before Definition 3.18 the paper states that
 
 ```math
-\sup_{0\lt s\le\underline s}\mathtt e^1[A,\phi](s) + \int_0^{\underline s}\mathtt e^1[A,\phi](s)\,\frac{ds}s \lesssim \bigl\| \nabla\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x}^2 + \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}^2\,.
+\sup_{0\lt s\le\underline s}𝚎^1[A,\phi](s) + \int_0^{\underline s}𝚎^1[A,\phi](s)\,\frac{ds}s \lesssim \bigl\| \nabla\overline{\mathrm{G}} \bigr\|_{L^2_x}^2 + \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}^2\,.
 ```
 
-This is `energyProfile_bounds`. After the definition it states a uniform bound for frequency envelopes. In the form $`\mathtt c(s)^2 \le 2K\,\mathcal E`$ for $`0 \lt s \le \underline s`$, this is `IsFreqEnvelope.le_fullEnergy`. Both are in [`FrequencyEnvelope.lean`](FrequencyEnvelope.lean).
+This is `energyProfile_bounds`. After the definition it states a uniform bound for frequency envelopes. In the form $`𝚌(s)^2 \le 2K\,ℰ`$ for $`0 \lt s \le \underline s`$, this is `IsFreqEnvelope.le_fullEnergy`. Both are in [`FrequencyEnvelope.lean`](FrequencyEnvelope.lean).
 
-> <a id="st-3-19"></a>**Proposition 3.19 (Construction of a $`\mathfrak E`$-frequency envelope).** There is an absolute constant $`K`$ such that for every $`\mathfrak E`$-caloric extension $`(A,\phi)`$ to $`[0,\underline s]`$ the function
+> <a id="st-3-19"></a>**Proposition 3.19 (Construction of a $`𝔈`$-frequency envelope).** There is an absolute constant $`K`$ such that for every $`𝔈`$-caloric extension $`(A,\phi)`$ to $`[0,\underline s]`$ the function
 >
 > ```math
-> \mathtt c(s) = \sup_{0\lt s''\le\underline s}\min\Bigl\{\Bigl(\frac{s''}s\Bigr)^{\frac1{1000}}, \Bigl(\frac s{s''}\Bigr)^{\frac1{1000}}\Bigr\}\sqrt{\mathtt e^1[A,\phi](s'')} + \Bigl(\frac s{\underline s}\Bigr)^{\frac1{1000}}\sqrt{\mathcal E_{\mathrm{AH}}[\overline A,\overline{\vphantom{A}\phi}]}
+> 𝚌(s) = \sup_{0\lt s''\le\underline s}\min\Bigl\{\Bigl(\frac{s''}s\Bigr)^{\frac1{1000}}, \Bigl(\frac s{s''}\Bigr)^{\frac1{1000}}\Bigr\}\sqrt{𝚎^1[A,\phi](s'')} + \Bigl(\frac s{\underline s}\Bigr)^{\frac1{1000}}\sqrt{ℰ_{\mathrm{AH}}[\overline A,\overline{\phi}]}
 > ```
 >
-> is an $`\mathfrak E`$-frequency envelope with constant $`K`$. If $`\mathtt c'`$ is the function constructed in this way from $`(A',\phi')`$, then
+> is an $`𝔈`$-frequency envelope with constant $`K`$. If $`𝚌'`$ is the function constructed in this way from $`(A',\phi')`$, then
 >
 > ```math
 > \begin{align*}
-> \bigl\| \delta\mathtt c \bigr\|_{L^{2}_{\frac{ds}{s}}} \lesssim_\lambda{}& \bigl\| \delta\overline F_{12} \bigr\|_{L^2_x} + \bigl\| \delta\tfrac12(1-|\overline{\vphantom{A}\phi}|^2) \bigr\|_{L^2_x} + \bigl\| \delta\overline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| \nabla\delta\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x}\\
-> &+ \bigl\| \delta\underline{\mathbf D\phi} \bigr\|_{L^2_x} + \bigl\| s^{-\frac12}\delta(s^{\frac12}\mathbf D)^{(\le 2)}(s\mathbf D^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,, \tag{3.31}
+> \bigl\| \delta 𝚌 \bigr\|_{L^{2}_{\frac{ds}{s}}} \lesssim_\lambda{}& \bigl\| \delta\overline F_{12} \bigr\|_{L^2_x} + \bigl\| \delta\tfrac12(1-|\overline{\phi}|^2) \bigr\|_{L^2_x} + \bigl\| \delta\overline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| \nabla\delta\overline{\mathrm{G}} \bigr\|_{L^2_x}
+> \\ &+ \bigl\| \delta\underline{𝐃\phi} \bigr\|_{L^2_x} + \bigl\| s^{-\frac12}\delta(s^{\frac12}𝐃)^{(\le 2)}(s𝐃^{(2)})\phi \bigr\|_{L^{2}_{\frac{ds}{s}} L^2_x}\,, &&\text{(3.31)}
 > \end{align*}
 > ```
 >
 > if $`(A,\phi),(A',\phi')`$ are smooth representatives. For general extensions with $`\|\overline A_k\|_{L^4_x}, \|\overline A{}'_k\|_{L^4_x} \le K'`$,
 >
 > ```math
-> \bigl\| \delta\mathtt c \bigr\|_{L^{2}_{\frac{ds}{s}}} \lesssim_{\lambda,\underline s,K'} \mathrm{dist}_{\mathfrak E}\bigl((\overline A,\overline{\vphantom{A}\phi}),(\overline A{}',\overline{\vphantom{A}\phi}{}')\bigr)\,.
+> \bigl\| \delta 𝚌 \bigr\|_{L^{2}_{\frac{ds}{s}}} \lesssim_{\lambda,\underline s,K'} \mathrm{dist}_{𝔈}\bigl((\overline A,\overline{\phi}),(\overline A{}',\overline{\phi}{}')\bigr)\,.
 > ```
 
 *Lean proof.* [`FrequencyEnvelope.lean`](FrequencyEnvelope.lean), [`FrequencyEnvelope/Stable.lean`](FrequencyEnvelope/Stable.lean) and [`GeneralMetric.lean`](GeneralMetric.lean).
 
-- (i) The first claim is `isFreqEnvelope_freqEnv`, in [`FrequencyEnvelope.lean`](FrequencyEnvelope.lean); the function $`\mathtt c`$ is `freqEnv`, in [`MetricDefs.lean`](MetricDefs.lean),
+- (i) The first claim is `isFreqEnvelope_freqEnv`, in [`FrequencyEnvelope.lean`](FrequencyEnvelope.lean); the function $`𝚌`$ is `freqEnv`, in [`MetricDefs.lean`](MetricDefs.lean),
 - (ii) estimate (3.31) is `freqEnv_stable`, in [`FrequencyEnvelope/Stable.lean`](FrequencyEnvelope/Stable.lean),
 - (iii) the last estimate is `CaloricExt.env_lipschitz`, in [`GeneralMetric.lean`](GeneralMetric.lean).
 
 The last estimate is the locally Lipschitz-continuous choice of envelopes stated after the proposition in the paper. ∎
 
-> <a id="st-3-20"></a>**Lemma 3.20 (Abstract $`L^2_{ds/s}`$-envelope bound).** Let $`\mathtt f : (0,\underline s] \to [0,\infty)`$ be continuous, and differentiable on $`(0,\underline s)`$. Set
+> <a id="st-3-20"></a>**Lemma 3.20 (Abstract $`L^2_{ds/s}`$-envelope bound).** Let $`𝚏 : (0,\underline s] \to [0,\infty)`$ be continuous, and differentiable on $`(0,\underline s)`$. Set
 >
 > ```math
-> \mathtt c(s) = \sup_{0\lt s''\le\underline s}\min\Bigl\{\Bigl(\frac{s''}s\Bigr)^{\frac1{1000}}, \Bigl(\frac s{s''}\Bigr)^{\frac1{1000}}\Bigr\}\sqrt{\mathtt f(s'')}\,.
+> 𝚌(s) = \sup_{0\lt s''\le\underline s}\min\Bigl\{\Bigl(\frac{s''}s\Bigr)^{\frac1{1000}}, \Bigl(\frac s{s''}\Bigr)^{\frac1{1000}}\Bigr\}\sqrt{𝚏(s'')}\,.
 > ```
 >
 > Then
 >
 > ```math
-> \int_0^{\underline s}|\mathtt c(s)|^2\,\frac{ds}s \lesssim \int_0^{\underline s}|\mathtt f(s)|\,\frac{ds}s + \int_0^{\underline s}|(s\partial_s)\mathtt f(s)|\,\frac{ds}s\,.
+> \int_0^{\underline s}|𝚌(s)|^2\,\frac{ds}s \lesssim \int_0^{\underline s}|𝚏(s)|\,\frac{ds}s + \int_0^{\underline s}|(s\partial_s)𝚏(s)|\,\frac{ds}s\,.
 > ```
 
-*Lean proof.* [`Envelope.lean`](Envelope.lean). This is `maxEnv_L2_bound`. The supremum is `maxEnv`, in [`Defs.lean`](Defs.lean). If $`\mathtt f`$ has any envelope, then $`\sup_{s''}\min\{\cdots\}\,\mathtt f(s'')`$ is the least one (`isEnvelope_maxEnv`). ∎
+*Lean proof.* [`Envelope.lean`](Envelope.lean). This is `maxEnv_L2_bound`. The supremum is `maxEnv`, in [`Defs.lean`](Defs.lean). If $`𝚏`$ has any envelope, then $`\sup_{s''}\min\{\cdots\}\,𝚏(s'')`$ is the least one (`isEnvelope_maxEnv`). ∎
 
-> <a id="st-3-21"></a>**Proposition 3.21.** Let $`(A,\phi)`$ be an $`\mathfrak E`$-caloric extension to $`[0,\underline s]`$, let $`\mathtt c`$ be an envelope for $`\sqrt{\mathtt e^1[A,\phi]}`$, and let $`n \in \mathbb N_0`$. Then for $`0 \lt s \le \underline s`$
+> <a id="st-3-21"></a>**Proposition 3.21.** Let $`(A,\phi)`$ be an $`𝔈`$-caloric extension to $`[0,\underline s]`$, let $`𝚌`$ be an envelope for $`\sqrt{𝚎^1[A,\phi]}`$, and let $`n \in ℕ_0`$. Then for $`0 \lt s \le \underline s`$
 >
 > ```math
 > \begin{align*}
-> \Bigl\|s^{-\frac12}\int_0^se^{(s-s')\Delta}|\mathbf D\phi(s')|^2\,ds'\Bigr\|_{L^2_x} &\lesssim \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\,\mathtt c(s)\,, \tag{3.32}\\
-> \bigl\| s^{-\frac12}(s^{\frac12}\nabla)^{(n)}(s\nabla^{(2)})F_{12}(s) \bigr\|_{L^2_x} &\lesssim_n \Bigl(1 + \bigl\| \phi(s) \bigr\|_{L^\infty_x} + \bigl\| \overline{\mathbf D\phi} \bigr\|_{L^2_x}\Bigr)\,\mathtt c(s)\,. \tag{3.33}
+> \Bigl\|s^{-\frac12}\int_0^se^{(s-s')\Delta}|𝐃\phi(s')|^2\,ds'\Bigr\|_{L^2_x} &\lesssim \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\,𝚌(s)\,, &&\text{(3.32)}
+> \\ \bigl\| s^{-\frac12}(s^{\frac12}\nabla)^{(n)}(s\nabla^{(2)})F_{12}(s) \bigr\|_{L^2_x} &\lesssim_n \Bigl(1 + \bigl\| \phi(s) \bigr\|_{L^\infty_x} + \bigl\| \overline{𝐃\phi} \bigr\|_{L^2_x}\Bigr)\,𝚌(s)\,. &&\text{(3.33)}
 > \end{align*}
 > ```
 
@@ -485,24 +487,24 @@ The last estimate is the locally Lipschitz-continuous choice of envelopes stated
 
 The properties (3.29) and (3.30) of a frequency envelope are not needed. ∎
 
-> <a id="st-3-22"></a>**Lemma 3.22 (Abstract bootstrap argument).** Let $`\mathtt f,\mathtt g : (0,\underline s] \to [0,\infty]`$, and suppose that $`\mathtt f`$ has an envelope and that $`\mathtt g`$ is slowly varying. Let $`K \lt \infty`$ and $`\varepsilon \lt 1`$, and suppose that
+> <a id="st-3-22"></a>**Lemma 3.22 (Abstract bootstrap argument).** Let $`𝚏,𝚐 : (0,\underline s] \to [0,\infty]`$, and suppose that $`𝚏`$ has an envelope and that $`𝚐`$ is slowly varying. Let $`K \lt \infty`$ and $`\varepsilon \lt 1`$, and suppose that
 >
 > ```math
-> \mathtt f(s) \le K\,\mathtt g(s) + \varepsilon\,\mathtt c(s) \qquad \text{for all } 0 \lt s \le \underline s \text{ and every envelope } \mathtt c \text{ for } \mathtt f\,. \tag{3.34}
+> 𝚏(s) \le K\,𝚐(s) + \varepsilon\,𝚌(s) \qquad \text{for all } 0 \lt s \le \underline s \text{ and every envelope } 𝚌 \text{ for } 𝚏\,. \qquad \text{(3.34)}
 > ```
 >
 > Then
 >
 > ```math
-> \mathtt f(s) \le \frac K{1-\varepsilon}\,\mathtt g(s) \qquad \text{for all } 0 \lt s \le \underline s\,. \tag{3.35}
+> 𝚏(s) \le \frac K{1-\varepsilon}\,𝚐(s) \qquad \text{for all } 0 \lt s \le \underline s\,. \qquad \text{(3.35)}
 > ```
 
-*Lean proof.* [`Envelope.lean`](Envelope.lean). This is `envelope_bootstrap`. The hypothesis that $`\mathtt f`$ has an envelope is missing in the paper, see Section [9](#sec-changes), item [1](#it-finite). ∎
+*Lean proof.* [`Envelope.lean`](Envelope.lean). This is `envelope_bootstrap`. The hypothesis that $`𝚏`$ has an envelope is missing in the paper, see Section [9](#sec-changes), item [1](#it-finite). ∎
 
-> <a id="st-3-23"></a>**Proposition 3.23 (Dyadic parabolic smoothing).** Let $`(A,\phi)`$ be an $`\mathfrak E`$-caloric extension to $`[0,\underline s]`$, let $`\mathtt c`$ be an envelope for $`\sqrt{\mathtt e^1[A,\phi]}`$, and let $`n \in \mathbb N_0`$. Then for $`0 \lt s \le \underline s`$
+> <a id="st-3-23"></a>**Proposition 3.23 (Dyadic parabolic smoothing).** Let $`(A,\phi)`$ be an $`𝔈`$-caloric extension to $`[0,\underline s]`$, let $`𝚌`$ be an envelope for $`\sqrt{𝚎^1[A,\phi]}`$, and let $`n \in ℕ_0`$. Then for $`0 \lt s \le \underline s`$
 >
 > ```math
-> \bigl\| s^{-\frac12}(s^{\frac12}\nabla)^{(n)}(s\nabla^{(2)})e^{s\Delta}\overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^2_x} + \bigl\| s^{-\frac12}(s^{\frac12}\mathbf D)^{(n)}(s\mathbf D^{(2)})\phi(s) \bigr\|_{L^2_x} \lesssim_{\lambda,n} \mathtt c(s)\,. \tag{3.36}
+> \bigl\| s^{-\frac12}(s^{\frac12}\nabla)^{(n)}(s\nabla^{(2)})e^{s\Delta}\overline{\mathrm{G}} \bigr\|_{L^2_x} + \bigl\| s^{-\frac12}(s^{\frac12}𝐃)^{(n)}(s𝐃^{(2)})\phi(s) \bigr\|_{L^2_x} \lesssim_{\lambda,n} 𝚌(s)\,. \qquad \text{(3.36)}
 > ```
 
 *Lean proof.* [`DyadicSmoothing.lean`](DyadicSmoothing.lean). This is `dyadic_smoothing`. The proof does not use [Lemma 3.22](#st-3-22), see Section [9](#sec-changes), item [9](#it-dyadic). ∎
@@ -511,21 +513,21 @@ The properties (3.29) and (3.30) of a frequency envelope are not needed. ∎
 
 ## 7. Regularisation of initial data
 
-> <a id="st-3-24"></a>**Definition 3.24.** A finite-energy configuration $`(A,\phi) \in \mathfrak E`$ is a *smooth configuration*, $`(A,\phi) \in \mathfrak E^\infty`$, if for each $`n \in \mathbb N_0`$
+> <a id="st-3-24"></a>**Definition 3.24.** A finite-energy configuration $`(A,\phi) \in 𝔈`$ is a *smooth configuration*, $`(A,\phi) \in 𝔈^\infty`$, if for each $`n \in ℕ_0`$
 >
 > ```math
-> \bigl\| \mathbf D^{(n)}\mathbf D\phi \bigr\|_{L^2_x} + \bigl\| \nabla^{(n)}F_{12} \bigr\|_{L^2_x} \lt \infty\,.
+> \bigl\| 𝐃^{(n)}𝐃\phi \bigr\|_{L^2_x} + \bigl\| \nabla^{(n)}F_{12} \bigr\|_{L^2_x} \lt \infty\,.
 > ```
 
 *Lean proof.* [`ExtDefs.lean`](ExtDefs.lean). This is `IsSmoothConfig`. The derivatives are taken in the sense of distributions. ∎
 
-> <a id="st-3-25"></a>**Proposition 3.25 (Continuity of the covariant heat flow).** Let $`(A,\phi)`$ be an $`\mathfrak E`$-caloric extension to $`[0,\underline s]`$. For $`0 \lt s \le \underline s`$ the time slice $`(A(s),\phi(s))`$ is a smooth configuration. Moreover,
+> <a id="st-3-25"></a>**Proposition 3.25 (Continuity of the covariant heat flow).** Let $`(A,\phi)`$ be an $`𝔈`$-caloric extension to $`[0,\underline s]`$. For $`0 \lt s \le \underline s`$ the time slice $`(A(s),\phi(s))`$ is a smooth configuration. Moreover,
 >
 > ```math
-> \mathrm{dist}_{\mathfrak E}\bigl((A(s_1),\phi(s_1)),(A(s_2),\phi(s_2))\bigr) \to 0 \qquad \text{as } |s_1-s_2| \to 0\,,
+> \mathrm{dist}_{𝔈}\bigl((A(s_1),\phi(s_1)),(A(s_2),\phi(s_2))\bigr) \to 0 \qquad \text{as } |s_1-s_2| \to 0\,,
 > ```
 >
-> uniformly in $`s_1,s_2 \in (0,\underline s]`$, and $`\mathrm{dist}_{\mathfrak E}((A(s),\phi(s)),(\overline A,\overline{\vphantom{A}\phi})) \to 0`$ as $`s \to 0^+`$.
+> uniformly in $`s_1,s_2 \in (0,\underline s]`$, and $`\mathrm{dist}_{𝔈}((A(s),\phi(s)),(\overline A,\overline{\phi})) \to 0`$ as $`s \to 0^+`$.
 
 *Lean proof.* [`GeneralRegularisation.lean`](GeneralRegularisation.lean).
 
@@ -535,15 +537,15 @@ The properties (3.29) and (3.30) of a frequency envelope are not needed. ∎
 
 For smooth representatives these are `exists_isSlice` and `slice_smooth`, in [`Slices.lean`](Slices.lean), and `flow_uniform_continuous` and `flow_tendsto_data`, in [`Regularisation.lean`](Regularisation.lean). ∎
 
-> <a id="st-3-26"></a>**Corollary 3.26.** Let $`(A,\phi) \in \mathfrak E(\underline s)`$. Then there is a sequence of smooth configurations $`(A^{[n]},\phi^{[n]}) \in \mathfrak E^\infty`$ such that
+> <a id="st-3-26"></a>**Corollary 3.26.** Let $`(A,\phi) \in 𝔈(\underline s)`$. Then there is a sequence of smooth configurations $`(A^{[n]},\phi^{[n]}) \in 𝔈^\infty`$ such that
 >
-> - (a) (Uniform energy bounds). $`(A^{[n]},\phi^{[n]}) \in \mathfrak E(\underline s)`$ for all $`n`$,
-> - (b) (Uniform Gauss tension field bounds). $`\displaystyle\limsup_{n\to\infty}\|\boxed{\scriptstyle\mathrm{G}}^{[n]}\|_{L^\infty_x} \le \|\boxed{\scriptstyle\mathrm{G}}\|_{L^\infty_x}`$,
-> - (c) (Convergence in $`\mathfrak E`$). $`\displaystyle\lim_{n\to\infty}\mathrm{dist}_{\mathfrak E}\bigl((A^{[n]},\phi^{[n]}),(A,\phi)\bigr) = 0`$.
+> - (a) (Uniform energy bounds). $`(A^{[n]},\phi^{[n]}) \in 𝔈(\underline s)`$ for all $`n`$,
+> - (b) (Uniform Gauss tension field bounds). $`\displaystyle\limsup_{n\to\infty}\|\mathrm{G}^{[n]}\|_{L^\infty_x} \le \|\mathrm{G}\|_{L^\infty_x}`$,
+> - (c) (Convergence in $`𝔈`$). $`\displaystyle\lim_{n\to\infty}\mathrm{dist}_{𝔈}\bigl((A^{[n]},\phi^{[n]}),(A,\phi)\bigr) = 0`$.
 >
 > If $`(A,\phi)`$ satisfies the Coulomb gauge, then so do all $`(A^{[n]},\phi^{[n]})`$.
 
-*Lean proof.* [`GeneralRegularisation/Approximation.lean`](GeneralRegularisation/Approximation.lean). This is `exists_smooth_config_approx`. The configurations $`(A^{[n]},\phi^{[n]})`$ are time slices of the $`\mathfrak E`$-caloric extension. For the bound in (b) see Section [9](#sec-changes), item [10](#it-gausslimit). ∎
+*Lean proof.* [`GeneralRegularisation/Approximation.lean`](GeneralRegularisation/Approximation.lean). This is `exists_smooth_config_approx`. The configurations $`(A^{[n]},\phi^{[n]})`$ are time slices of the $`𝔈`$-caloric extension. For the bound in (b) see Section [9](#sec-changes), item [10](#it-gausslimit). ∎
 
 <a id="sec-support"></a>
 
@@ -551,33 +553,33 @@ For smooth representatives these are `exists_isSlice` and `slice_smooth`, in [`S
 
 The main facts used in the proofs that are not in the paper are the following.
 
-- (a) <a id="sup-gauge"></a> **Gauge transformations.** Every configuration in $`\mathfrak E`$ is the gauge transform of one in Coulomb gauge, by a function $`\chi`$ with $`\nabla\chi \in L^4\cap\dot H^1`$. If $`\chi_n`$ are mollifications of $`\chi`$, then $`(B+\nabla\chi_n, e^{i\chi_n}\psi)`$ are smooth representatives whose data converge in $`\mathrm{dist}_{\mathfrak E}`$ to those of [(2.1)](#eq-general-ext). This reduces the difference estimates for general extensions to smooth ones. [`CoulombGauge.lean`](CoulombGauge.lean): `exists_coulomb_gauge`, `IsGaugeTransform.fields`; [`GeneralMetric/Approx.lean`](GeneralMetric/Approx.lean): `CaloricExt.isSmoothExt_approx`.
+(a) <a id="sup-gauge"></a> **Gauge transformations.** Every configuration in $`𝔈`$ is the gauge transform of one in Coulomb gauge, by a function $`\chi`$ with $`\nabla\chi \in L^4\cap\dot H^1`$. If $`\chi_n`$ are mollifications of $`\chi`$, then $`(B+\nabla\chi_n, e^{i\chi_n}\psi)`$ are smooth representatives whose data converge in $`\mathrm{dist}_{𝔈}`$ to those of [(2.1)](#eq-general-ext). This reduces the difference estimates for general extensions to smooth ones. [`CoulombGauge.lean`](CoulombGauge.lean): `exists_coulomb_gauge`, `IsGaugeTransform.fields`; [`GeneralMetric/Approx.lean`](GeneralMetric/Approx.lean): `CaloricExt.isSmoothExt_approx`.
 
-- (b) <a id="sup-linear"></a> **Linear covariant heat equation.** Let $`a \in L^4(\mathbb R^2)`$ be divergence-free, let $`A(s) = e^{s\Delta}a`$ and $`A_s = 0`$, and let $`u_0 \in L^p(\mathbb R^2)`$ with $`1 \le p \le \infty`$. Then there is a smooth solution $`\mathsf U`$ of $`(\mathbf D_s - \mathbf D^\ell\mathbf D_\ell)\mathsf U = 0`$ on $`(0,\infty)\times\mathbb R^2`$ such that for every $`\underline s \lt \infty`$
+(b) <a id="sup-linear"></a> **Linear covariant heat equation.** Let $`a \in L^4(ℝ^2)`$ be divergence-free, let $`A(s) = e^{s\Delta}a`$ and $`A_s = 0`$, and let $`u_0 \in L^p(ℝ^2)`$ with $`1 \le p \le \infty`$. Then there is a smooth solution $`𝖴`$ of $`(𝐃_s - 𝐃^\ell 𝐃_\ell)𝖴 = 0`$ on $`(0,\infty)\times ℝ^2`$ such that for every $`\underline s \lt \infty`$
 
-  ```math
-  \bigl\| \mathsf U(s) - e^{s\Delta}u_0 \bigr\|_{L^p_x} \lesssim_{\underline s,a,p,u_0} s^{\frac14}\,, \qquad 0 \lt s \lt \underline s\,.
-  ```
+```math
+\bigl\| 𝖴(s) - e^{s\Delta}u_0 \bigr\|_{L^p_x} \lesssim_{\underline s,a,p,u_0} s^{\frac14}\,, \qquad 0 \lt s \lt \underline s\,.
+```
 
-  [`LinearSolution.lean`](LinearSolution.lean): `exists_linear_solution`; [`PicardStep.lean`](PicardStep.lean): `picard_step`.
+[`LinearSolution.lean`](LinearSolution.lean): `exists_linear_solution`; [`PicardStep.lean`](PicardStep.lean): `picard_step`.
 
-- (c) <a id="sup-divcurl"></a> **Div-curl estimate.** If $`a \in L^4(\mathbb R^2\to\mathbb R^2)`$ has weak derivatives in $`L^1_{\mathrm{loc}}`$, then
+(c) <a id="sup-divcurl"></a> **Div-curl estimate.** If $`a \in L^4(ℝ^2\to ℝ^2)`$ has weak derivatives in $`L^1_{\mathrm{loc}}`$, then
 
-  ```math
-  \|\nabla a\|_{L^2} \lesssim \|\partial_1a_2-\partial_2a_1\|_{L^2} + \|\partial^\ell a_\ell\|_{L^2}\,.
-  ```
+```math
+\|\nabla a\|_{L^2} \lesssim \|\partial_1a_2-\partial_2a_1\|_{L^2} + \|\partial^\ell a_\ell\|_{L^2}\,.
+```
 
-  [`DivCurl.lean`](DivCurl.lean): `eLpNorm_grad_le_div_curl`.
+[`DivCurl.lean`](DivCurl.lean): `eLpNorm_grad_le_div_curl`.
 
-- (d) <a id="sup-gronwall"></a> **Grönwall inequality.** Let $`k, a \ge 0`$. If $`E \ge 0`$ is bounded on $`(0,\underline s)`$ and $`E(s) \le a + \int_0^skr^{-\frac12}E(r)\,dr`$, then $`E(s) \le 2e^{4k\underline s^{1/2}}a`$ on $`(0,\underline s)`$. [`Gronwall.lean`](Gronwall.lean): `gronwall_sqrt`.
+(d) <a id="sup-gronwall"></a> **Grönwall inequality.** Let $`k, a \ge 0`$. If $`E \ge 0`$ is bounded on $`(0,\underline s)`$ and $`E(s) \le a + \int_0^skr^{-\frac12}E(r)\,dr`$, then $`E(s) \le 2e^{4k\underline s^{1/2}}a`$ on $`(0,\underline s)`$. [`Gronwall.lean`](Gronwall.lean): `gronwall_sqrt`.
 
-- (e) <a id="sup-schur"></a> **Schur test in heat-time.** For measurable $`I \subseteq (0,\infty)`$ and measurable $`a,b \ge 0`$,
+(e) <a id="sup-schur"></a> **Schur test in heat-time.** For measurable $`I \subseteq (0,\infty)`$ and measurable $`a,b \ge 0`$,
 
-  ```math
-  \iint_{r\lt s;\;r,s\in I}\Bigl(\frac rs\Bigr)^{\frac12}a(s)\,b(r)\,\frac{ds}s\frac{dr}r \le 2\,\|a\|_{L^{2}_{\frac{ds}{s}}(I)}\,\|b\|_{L^{2}_{\frac{ds}{s}}(I)}\,.
-  ```
+```math
+\iint_{r\lt s;\;r,s\in I}\Bigl(\frac rs\Bigr)^{\frac12}a(s)\,b(r)\,\frac{ds}s\frac{dr}r \le 2\,\|a\|_{L^{2}_{\frac{ds}{s}}(I)}\,\|b\|_{L^{2}_{\frac{ds}{s}}(I)}\,.
+```
 
-  [`Orthogonality/Schur.lean`](Orthogonality/Schur.lean): `schur_near`.
+[`Orthogonality/Schur.lean`](Orthogonality/Schur.lean): `schur_near`.
 
 <a id="sec-changes"></a>
 
@@ -587,34 +589,34 @@ The items below are the places where the formal statement differs from the print
 
 ### 9.1. Statements that need a change
 
-1. <a id="it-finite"></a> **A finite envelope in [Lemma 3.22](#st-3-22).** The function $`\mathtt f`$ must have a finite envelope. For $`\mathtt f(s) = s^{-1}`$ there is none, so (3.34) holds trivially and the conclusion fails.
-2. <a id="it-lambda"></a> **Constants.** The constants in (3.11) and (3.12) depend on $`\lambda`$, because $`\|1-|\overline{\vphantom{A}\phi}|^2\|_{L^2_x}`$ is controlled by the energy only through the potential term. The same holds for the results that use these bounds. In (3.21), the factor $`\|\overline{\mathbf D\phi}\|_{L^2_x}`$ stands for the norms of both $`\overline{\mathbf D\phi}`$ and $`\overline{\mathbf D\phi}{}'`$.
+1. <a id="it-finite"></a> **A finite envelope in [Lemma 3.22](#st-3-22).** The function $`𝚏`$ must have a finite envelope. For $`𝚏(s) = s^{-1}`$ there is none, so (3.34) holds trivially and the conclusion fails.
+2. <a id="it-lambda"></a> **Constants.** The constants in (3.11) and (3.12) depend on $`\lambda`$, because $`\|1-|\overline{\phi}|^2\|_{L^2_x}`$ is controlled by the energy only through the potential term. The same holds for the results that use these bounds. In (3.21), the factor $`\|\overline{𝐃\phi}\|_{L^2_x}`$ stands for the norms of both $`\overline{𝐃\phi}`$ and $`\overline{𝐃\phi}{}'`$.
 
 ### 9.2. Hypotheses that the paper leaves implicit
 
-3. <a id="it-solution"></a> **The notion of solution.** The paper does not say in which sense the covariant heat equation is solved. A solution with general data in $`\mathfrak E`$ is not smooth for $`s \gt 0`$, because the curl-free part of $`A`$ is transported. We use the notion in Section [2](#sec-conventions), (a) and (b). Uniqueness holds in this class. It uses that $`F_{12} \in L^2_{s,x}`$ and $`\mathbf D\phi \in L^\infty_sL^2_x`$, and it is not claimed for arbitrary weak solutions.
-4. <a id="it-epsilon"></a> **The constant $`\varepsilon`$.** According to a footnote in the paper, $`\varepsilon`$ in the definition of $`\mathfrak E(\underline s)`$ may have to be small depending on the number of derivatives. This is not necessary: all results hold with $`\varepsilon = \frac12`$, and the estimates (3.5)–(3.8) and (3.10) only need $`\|\overline F_{12}\|_{L^2_x} \le \underline s^{-\frac12}`$.
-5. <a id="it-regular"></a> **“Sufficiently regular” in [Proposition 3.4](#st-3-4).** We assume that the derivatives on the right-hand side are attained in $`L^2_{\mathrm{loc}}(\mathbb R^2)`$ as $`s \to 0^+`$, together with the integrability conditions stated in the proposition. That these properties propagate from data in $`\mathfrak E^\infty`$ is not proved.
-6. <a id="it-orthogonal"></a> **Regularity in [Lemma 3.11](#st-3-11) and [Lemma 3.20](#st-3-20).** In [Lemma 3.11](#st-3-11) the fields $`\mathsf U,\mathsf V`$ are $`C^1`$. In [Lemma 3.20](#st-3-20) the function $`\mathtt f`$ is continuous on $`(0,\underline s]`$ and differentiable on $`(0,\underline s)`$. Nothing is assumed at $`s = 0`$.
+3. <a id="it-solution"></a> **The notion of solution.** The paper does not say in which sense the covariant heat equation is solved. A solution with general data in $`𝔈`$ is not smooth for $`s \gt 0`$, because the curl-free part of $`A`$ is transported. We use the notion in Section [2](#sec-conventions), (a) and (b). Uniqueness holds in this class. It uses that $`F_{12} \in L^2_{s,x}`$ and $`𝐃\phi \in L^\infty_sL^2_x`$, and it is not claimed for arbitrary weak solutions.
+4. <a id="it-epsilon"></a> **The constant $`\varepsilon`$.** According to a footnote in the paper, $`\varepsilon`$ in the definition of $`𝔈(\underline s)`$ may have to be small depending on the number of derivatives. This is not necessary: all results hold with $`\varepsilon = \frac12`$, and the estimates (3.5)–(3.8) and (3.10) only need $`\|\overline F_{12}\|_{L^2_x} \le \underline s^{-\frac12}`$.
+5. <a id="it-regular"></a> **“Sufficiently regular” in [Proposition 3.4](#st-3-4).** We assume that the derivatives on the right-hand side are attained in $`L^2_{\mathrm{loc}}(ℝ^2)`$ as $`s \to 0^+`$, together with the integrability conditions stated in the proposition. That these properties propagate from data in $`𝔈^\infty`$ is not proved.
+6. <a id="it-orthogonal"></a> **Regularity in [Lemma 3.11](#st-3-11) and [Lemma 3.20](#st-3-20).** In [Lemma 3.11](#st-3-11) the fields $`𝖴,𝖵`$ are $`C^1`$. In [Lemma 3.20](#st-3-20) the function $`𝚏`$ is continuous on $`(0,\underline s]`$ and differentiable on $`(0,\underline s)`$. Nothing is assumed at $`s = 0`$.
 
 ### 9.3. Arguments that are not in the paper
 
-7. <a id="it-lwp"></a> **[Lemma 3.6](#st-3-6).** The paper leaves the verification to the reader. For data in Coulomb gauge, $`A(s) = e^{s\Delta}\overline A`$. The scalar field is $`\phi = \mathsf U+\mathsf V`$, where $`\mathsf U,\mathsf V`$ solve the linear covariant heat equation with data in $`L^\infty`$ and $`L^4`$, by a Picard iteration (Section [8](#sec-support), item [(b)](#sup-linear)). General data are reduced to this case by a gauge transformation.
+7\. <a id="it-lwp"></a> **[Lemma 3.6](#st-3-6).** The paper leaves the verification to the reader. For data in Coulomb gauge, $`A(s) = e^{s\Delta}\overline A`$. The scalar field is $`\phi = 𝖴+𝖵`$, where $`𝖴,𝖵`$ solve the linear covariant heat equation with data in $`L^\infty`$ and $`L^4`$, by a Picard iteration (Section [8](#sec-support), item [(b)](#sup-linear)). General data are reduced to this case by a gauge transformation.
 
-    Well-posedness of the linear equation in $`L^2+L^\infty`$, which is what the paper sketches, does not yet show that $`\mathbf D\phi`$ is bounded in $`L^2_x`$ and attains $`\overline{\mathbf D\phi}`$. This needs two steps. The Duhamel formula for $`\nabla\phi`$, with $`\nabla\overline{\vphantom{A}\phi} = \overline{\mathbf D\phi} + i\overline A\,\overline{\vphantom{A}\phi} \in L^2+L^4`$, shows that $`\mathbf D\phi(s)`$ is bounded in $`L^2+L^4`$ and converges to $`\overline{\mathbf D\phi}`$ in $`L^2_{\mathrm{loc}}(\mathbb R^2)`$. Then $`F_{12}\cdot\mathbf D\phi`$ has $`L^2_x`$-norm $`O(s^{-\frac12})`$, and the parabolic maximum principle for (3.1) gives the bound in $`L^\infty_sL^2_x`$.
+Well-posedness of the linear equation in $`L^2+L^\infty`$, which is what the paper sketches, does not yet show that $`𝐃\phi`$ is bounded in $`L^2_x`$ and attains $`\overline{𝐃\phi}`$. This needs two steps. The Duhamel formula for $`\nabla\phi`$, with $`\nabla\overline{\phi} = \overline{𝐃\phi} + i\overline A\,\overline{\phi} \in L^2+L^4`$, shows that $`𝐃\phi(s)`$ is bounded in $`L^2+L^4`$ and converges to $`\overline{𝐃\phi}`$ in $`L^2_{\mathrm{loc}}(ℝ^2)`$. Then $`F_{12}\cdot 𝐃\phi`$ has $`L^2_x`$-norm $`O(s^{-\frac12})`$, and the parabolic maximum principle for (3.1) gives the bound in $`L^\infty_sL^2_x`$.
 
-8. <a id="it-div"></a> **Proof of [Corollary 3.17](#st-3-17).** The estimates (3.23) and (3.25) bound $`\delta\overline F_{12}`$ and $`\delta\overline A`$, but $`\|\nabla\delta\overline A\|_{L^2_x}`$ also requires a bound for $`\partial^\ell\delta\overline A_\ell`$. In caloric gauge $`\partial^\ell A_\ell`$ does not depend on $`s`$, so $`\partial^\ell\delta\overline A_\ell = \partial^\ell\delta\underline A_\ell`$, which is controlled by $`\mathrm{dist}_{\mathscr{E}^0}`$. The conclusion follows from the div-curl estimate (Section [8](#sec-support), item [(c)](#sup-divcurl)).
+8\. <a id="it-div"></a> **Proof of [Corollary 3.17](#st-3-17).** The estimates (3.23) and (3.25) bound $`\delta\overline F_{12}`$ and $`\delta\overline A`$, but $`\|\nabla\delta\overline A\|_{L^2_x}`$ also requires a bound for $`\partial^\ell\delta\overline A_\ell`$. In caloric gauge $`\partial^\ell A_\ell`$ does not depend on $`s`$, so $`\partial^\ell\delta\overline A_\ell = \partial^\ell\delta\underline A_\ell`$, which is controlled by $`\mathrm{dist}_{𝓔^0}`$. The conclusion follows from the div-curl estimate (Section [8](#sec-support), item [(c)](#sup-divcurl)).
 
-9. <a id="it-dyadic"></a> **Proof of [Proposition 3.23](#st-3-23).** The formal proof is by induction on $`n`$ and does not use the bootstrap argument. This avoids having to show that $`\sqrt{\mathtt e^1_n}`$ has a finite envelope, which [Lemma 3.22](#st-3-22) requires.
+9\. <a id="it-dyadic"></a> **Proof of [Proposition 3.23](#st-3-23).** The formal proof is by induction on $`n`$ and does not use the bootstrap argument. This avoids having to show that $`\sqrt{𝚎^1_n}`$ has a finite envelope, which [Lemma 3.22](#st-3-22) requires.
 
-10. <a id="it-gausslimit"></a> **Proof of [Corollary 3.26](#st-3-26).** The paper only refers to the uniform bound (3.8), which contains the additional term $`\|\overline{\mathbf D\phi}\|_{L^2_x}^2`$ and does not give (b). The formal proof uses
+10\. <a id="it-gausslimit"></a> **Proof of [Corollary 3.26](#st-3-26).** The paper only refers to the uniform bound (3.8), which contains the additional term $`\|\overline{𝐃\phi}\|_{L^2_x}^2`$ and does not give (b). The formal proof uses
 
-    ```math
-    \bigl\| \boxed{\scriptstyle\mathrm{G}}(s) \bigr\|_{L^\infty_x} \le \bigl\| \overline{\boxed{\scriptstyle\mathrm{G}}} \bigr\|_{L^\infty_x} + \int_0^s\bigl\| \mathbf D\phi(r) \bigr\|_{L^\infty_x}^2\,dr\,,
-    ```
+```math
+\bigl\| \mathrm{G}(s) \bigr\|_{L^\infty_x} \le \bigl\| \overline{\mathrm{G}} \bigr\|_{L^\infty_x} + \int_0^s\bigl\| 𝐃\phi(r) \bigr\|_{L^\infty_x}^2\,dr\,,
+```
 
-    where the integral tends to $`0`$ as $`s \to 0^+`$ by (3.6) with $`p = \infty`$. That the time slices belong to $`\mathfrak E`$ also requires $`A(s) \in L^4`$ and $`\nabla A(s) \in L^2`$, which follows from the div-curl estimate.
+where the integral tends to $`0`$ as $`s \to 0^+`$ by (3.6) with $`p = \infty`$. That the time slices belong to $`𝔈`$ also requires $`A(s) \in L^4`$ and $`\nabla A(s) \in L^2`$, which follows from the div-curl estimate.
 
 ### 9.4. What is not formalised
 
-We have not formalised the heuristics in the introduction of Section 3 and the remarks. No statement above depends on them. The statement after [Definition 3.24](#st-3-24), that $`\nabla A_x \in H^\infty_x(\mathbb R^2)`$ and $`\phi \in C^\infty_x(\mathbb R^2)`$ for smooth configurations in Coulomb gauge, is proved with Appendix B, in the folder `css_gwp/Configurations`: it is `conn_smooth` in [`../Configurations/ConnSmooth.lean`](../Configurations/ConnSmooth.lean) and `scalar_smooth` in [`../Configurations/ScalarSmooth.lean`](../Configurations/ScalarSmooth.lean).
+We have not formalised the heuristics in the introduction of Section 3 and the remarks. No statement above depends on them. The statement after [Definition 3.24](#st-3-24), that $`\nabla A_x \in H^\infty_x(ℝ^2)`$ and $`\phi \in C^\infty_x(ℝ^2)`$ for smooth configurations in Coulomb gauge, is proved with Appendix B, in the folder `css_gwp/Configurations`: it is `conn_smooth` in [`../Configurations/ConnSmooth.lean`](../Configurations/ConnSmooth.lean) and `scalar_smooth` in [`../Configurations/ScalarSmooth.lean`](../Configurations/ScalarSmooth.lean).
